@@ -1,6 +1,6 @@
 # md5, sha256 from https://pypi.org/pypi/lxml/json
-md5  cc3c4ba40ed70260b0bbc9b2ce7c4125  lxml-6.2.0.tar.gz
-sha256  07f185a5757e24bef8ebfe1eeeae4ea903f0a168b647f2b9bd1c88193ca0c412  lxml-6.2.0.tar.gz
+md5  94ddb67c1941d11545c93d8e2cc30aba  lxml-6.2.1.tar.gz
+sha256  6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6  lxml-6.2.1.tar.gz
 # Locally computed sha256 checksums
 sha256  388fa99f3bde4447cd5a4cbb114037be026854db6cfe89e112691c1d8abdcf3c  LICENSES.txt
 sha256  69edb445c1335a8312d4c09271847e9956d84f0d9f724d125340cc3fad767b2a  doc/licenses/BSD.txt
