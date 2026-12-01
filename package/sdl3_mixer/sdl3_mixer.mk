@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SDL3_MIXER_VERSION = 3.2.4
+SDL3_MIXER_VERSION = 3.2.6
 SDL3_MIXER_SOURCE = SDL3_mixer-$(SDL3_MIXER_VERSION).tar.gz
 SDL3_MIXER_SITE = https://www.libsdl.org/projects/SDL_mixer/release
 SDL3_MIXER_LICENSE = Zlib
