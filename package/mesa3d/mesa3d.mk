@@ -4,7 +4,7 @@
 #
 ################################################################################
 # git describe --abbrev=40 origin/staging/26.0 | cut -d '-' -f 2-
-MESA3D_VERSION = 26.3.1-130-g7692b9a50332a680b561326f049ff160dd9b2db5
+MESA3D_VERSION = 26.3.1-59-g81f9ef9511213107f25a5ec7271c9da632733c38
 MESA3D_SITE = $(call gitlabfreedesktop,mesa,mesa,$(MESA3D_VERSION))
 MESA3D_LICENSE = MIT, SGI, Khronos
 MESA3D_LICENSE_FILES = \
@@ -195,6 +195,10 @@ MESA3D_DEPENDENCIES += libdisplay-info
 MESA3D_CONF_OPTS += -Ddisplay-info=enabled
 else
 MESA3D_CONF_OPTS += -Ddisplay-info=disabled
+endif
+# batocera - device-select layer so DRI_PRIME also picks the Vulkan GPU on multi-GPU PCs
+ifneq ($(BR2_x86_64)$(BR2_i386),)
+MESA3D_CONF_OPTS += -Dvulkan-layers=device-select
 endif
 endif
 
