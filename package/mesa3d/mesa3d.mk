@@ -3,9 +3,11 @@
 # mesa3d
 #
 ################################################################################
-# git describe --abbrev=40 origin/staging/26.0 | cut -d '-' -f 2-
-MESA3D_VERSION = 26.3.1-203-g950c2999d9a7534672a8998c8cdc9c02c915f244
-MESA3D_SITE = $(call gitlabfreedesktop,mesa,mesa,$(MESA3D_VERSION))
+
+# When updating the version, please also update mesa3d-headers
+MESA3D_VERSION = 26.3.0
+MESA3D_SOURCE = mesa-$(MESA3D_VERSION).tar.xz
+MESA3D_SITE = https://archive.mesa3d.org
 MESA3D_LICENSE = MIT, SGI, Khronos
 MESA3D_LICENSE_FILES = \
 	docs/license.rst \
@@ -48,13 +50,11 @@ else
 MESA3D_CONF_OPTS += -Dllvm=disabled
 endif
 
-ifeq ($(BR2_PACKAGE_MESA3D_OPENCL),y)
-MESA3D_PROVIDES += libopencl
-MESA3D_DEPENDENCIES += host-clang
-endif
-
 ifeq ($(BR2_PACKAGE_MESA3D_RUSTICL),y)
+MESA3D_PROVIDES += libopencl
 MESA3D_DEPENDENCIES += \
+	clang \
+	libclc \
 	host-rustc \
 	host-rust-bindgen \
 	spirv-tools \
@@ -132,16 +132,15 @@ MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_VC4)      += vc4
 MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_VIRGL)    += virgl
 MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_ZINK)     += zink
 # Vulkan Drivers
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_AMD)       += amd
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_BROADCOM)  += broadcom
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_AMD) += amd
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_BROADCOM) += broadcom
 MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_FREEDRENO) += freedreno
 MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_IMAGINATION) += imagination
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_INTEL)     += intel
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_HASWELL)   += intel_hasvk
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_PANFROST)  += panfrost
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_INTEL)   += intel
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_PANFROST) += panfrost
 HOST_MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_PANFROST) += panfrost
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_SWRAST)    += swrast
-MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_VIRTIO)    += virtio
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_SWRAST) += swrast
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_VIRTIO) += virtio
 
 ifeq ($(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER),)
 MESA3D_CONF_OPTS += \
@@ -179,7 +178,7 @@ endif
 
 ifeq ($(BR2_PACKAGE_MESA3D_NEEDS_PRECOMP_COMPILER),y)
 MESA3D_CONF_OPTS += -Dmesa-clc=system -Dprecomp-compiler=system
-MESA3D_DEPENDENCIES += host-mesa3d spirv-llvm-translator spirv-tools
+MESA3D_DEPENDENCIES += host-mesa3d
 endif
 
 ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER),)
@@ -195,10 +194,6 @@ MESA3D_DEPENDENCIES += libdisplay-info
 MESA3D_CONF_OPTS += -Ddisplay-info=enabled
 else
 MESA3D_CONF_OPTS += -Ddisplay-info=disabled
-endif
-# batocera - device-select layer so DRI_PRIME also picks the Vulkan GPU on multi-GPU PCs
-ifneq ($(BR2_x86_64)$(BR2_i386),)
-MESA3D_CONF_OPTS += -Dvulkan-layers=device-select
 endif
 endif
 
@@ -311,30 +306,7 @@ else
 MESA3D_CONF_OPTS += -Dzstd=disabled
 endif
 
-MESA3D_CFLAGS = -O2 "$(BR2_TARGET_OPTIMIZATION)"
-
-# batocera icd.@0@.json vulkan files
-define MESA3D_VULKANJSON_X86_64
-	$(SED) "s/format(host_machine.cpu())/format('x86_64')/g" $(@D)/src/intel/vulkan/meson.build \
-		$(@D)/src/intel/vulkan_hasvk/meson.build $(@D)/src/amd/vulkan/meson.build
-	$(SED) "s/icd.' + vulkan_manifest_suffix/icd.x86_64' + vulkan_manifest_suffix/g" $(@D)/src/intel/vulkan/meson.build \
-		$(@D)/src/intel/vulkan_hasvk/meson.build $(@D)/src/amd/vulkan/meson.build
-endef
-
-define MESA3D_VULKANJSON_X86
-	$(SED) "s/format(host_machine.cpu())/format('i686')/g" $(@D)/src/intel/vulkan/meson.build \
-		$(@D)/src/intel/vulkan_hasvk/meson.build $(@D)/src/amd/vulkan/meson.build
-	$(SED) "s/icd.' + vulkan_manifest_suffix/icd.i686' + vulkan_manifest_suffix/g" $(@D)/src/intel/vulkan/meson.build \
-		$(@D)/src/intel/vulkan_hasvk/meson.build $(@D)/src/amd/vulkan/meson.build
-endef
-
-ifeq ($(BR2_x86_64),y)
-    MESA3D_PRE_CONFIGURE_HOOKS += MESA3D_VULKANJSON_X86_64
-endif
-ifeq ($(BR2_x86_i686),y)
-    MESA3D_PRE_CONFIGURE_HOOKS += MESA3D_VULKANJSON_X86
-endif
-# end batocera
+MESA3D_CFLAGS = $(TARGET_CFLAGS)
 
 # m68k needs 32-bit offsets in switch tables to build
 ifeq ($(BR2_m68k),y)
@@ -382,14 +354,12 @@ HOST_MESA3D_CONF_OPTS += -Dcpp_rtti=false
 endif
 
 HOST_MESA3D_DEPENDENCIES = \
-	host-mesa-libclc \
+	host-libclc \
 	host-libdrm \
 	host-llvm \
 	host-python-mako \
-	host-python-ply \
 	host-python-pyyaml \
-	host-spirv-tools \
-	host-spirv-llvm-translator
+	host-spirv-tools
 
 ifneq ($(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_PANFROST)$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_PANFROST),)
 HOST_MESA3D_INSTALL_PANFROST_COMPILE = \
