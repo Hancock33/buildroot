@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XTERM_VERSION = 412
+XTERM_VERSION = 413
 XTERM_SOURCE = xterm-$(XTERM_VERSION).tgz
 XTERM_SITE = https://invisible-mirror.net/archives/xterm
 XTERM_DEPENDENCIES = ncurses xlib_libXaw host-pkgconf
