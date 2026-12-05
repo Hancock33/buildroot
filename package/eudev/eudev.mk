@@ -14,7 +14,9 @@ EUDEV_CONF_OPTS = \
 	--disable-manpages \
 	--libexecdir=/lib \
 	--enable-kmod \
-	--enable-blkid
+	--enable-blkid \
+	--disable-systemd-hwdb \
+	--enable-tpm2
 
 # eudev requires only the util-linux libraries at build time
 EUDEV_DEPENDENCIES = host-gperf host-pkgconf util-linux-libs
@@ -79,7 +81,9 @@ HOST_EUDEV_CONF_OPTS = \
 	--disable-manpages \
 	--disable-rule-generator \
 	--disable-selinux \
-	--enable-hwdb
+	--enable-hwdb \
+	--disable-systemd-hwdb \
+	--disable-tpm2
 
 define HOST_EUDEV_INSTALL_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/src/udev/udevadm \
