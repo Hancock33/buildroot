@@ -3,9 +3,8 @@
 # vulkan-tools
 #
 ################################################################################
-# Version: Commits on Nov 06, 2026
-VULKAN_TOOLS_VERSION = 1d3fbab1ff5abce9f3eb9f3e7fcf66f455ae4475
-VULKAN_TOOLS_BRANCH = vulkan-tmp-1.4.368
+# Version: Commits on Dec 04, 2026
+VULKAN_TOOLS_VERSION = v1.4.370
 VULKAN_TOOLS_SITE = $(call github,KhronosGroup,Vulkan-Tools,$(VULKAN_TOOLS_VERSION))
 VULKAN_TOOLS_LICENSE = Apache-2.0
 VULKAN_TOOLS_LICENSE_FILES = LICENSE.txt

@@ -3,9 +3,8 @@
 # vulkan-loader
 #
 ################################################################################
-# Version: Commits on Nov 12, 2026
-VULKAN_LOADER_VERSION = 850cfffb7333a5b8440f2f37ac5cd08d1fc80613
-VULKAN_LOADER_BRANCH = vulkan-tmp-1.4.368
+# Version: Commits on Dec 04, 2026
+VULKAN_LOADER_VERSION = v1.4.370
 VULKAN_LOADER_SITE = $(call github,KhronosGroup,Vulkan-Loader,$(VULKAN_LOADER_VERSION))
 VULKAN_LOADER_LICENSE = Apache-2.0
 VULKAN_LOADER_LICENSE_FILES = LICENSE.txt

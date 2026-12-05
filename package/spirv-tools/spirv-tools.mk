@@ -3,9 +3,8 @@
 # spirv-tools
 #
 ################################################################################
-# Version: Commits on Nov 10, 2026
-SPIRV_TOOLS_VERSION = 251c437ef506157c139f77f5525c02223bc78868
-SPIRV_TOOLS_HEADERS_BRANCH = vulkan-tmp-1.4.368
+# Version: Commits on Dec 03, 2026
+SPIRV_TOOLS_VERSION = 4032a7e10e840871c64604f0cf81f499ea248ce1
 SPIRV_TOOLS_SITE = $(call github,KhronosGroup,SPIRV-Tools,$(SPIRV_TOOLS_VERSION))
 SPIRV_TOOLS_LICENSE = Apache-2.0
 SPIRV_TOOLS_LICENSE_FILES = LICENSE
