@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LAME_VERSION = 4.0
+LAME_VERSION = 4.1
 LAME_SITE = http://downloads.sourceforge.net/project/lame/lame/$(LAME_VERSION)
 LAME_DEPENDENCIES = host-pkgconf
 LAME_INSTALL_STAGING = YES
