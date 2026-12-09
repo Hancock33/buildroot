@@ -1,6 +1,6 @@
 # From https://github.com/curl/curl/releases/tag/curl-8_24_0
 # after checking pgp signature:
-# https://curl.se/download/curl-8.23.0.tar.xz.asc
+# https://curl.se/download/curl-8.24.0.tar.xz.asc
 # signed with key 27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2
 sha256  fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174  curl-8.24.0.tar.xz
 # Locally computed
