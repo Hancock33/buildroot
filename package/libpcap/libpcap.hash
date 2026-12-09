@@ -1,5 +1,5 @@
 # Locally calculated after checking pgp signature
-# https://www.tcpdump.org/release/libpcap-1.11.0.tar.gz.sig
+# https://www.tcpdump.org/release/libpcap-1.11.1.tar.gz.sig
 sha256  7985b1d20ff82c1e384115038046e0b15034648c6f45c92e08601d4ee1b369ed  libpcap-1.11.1.tar.gz
 
 # Hash for license file:

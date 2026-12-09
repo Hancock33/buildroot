@@ -31,7 +31,7 @@ Signed-off-by: Fabrice Fontaine <fontaine.fabrice@gmail.com>
 [Upstream status: Rejected:
  https://github.com/google/flatbuffers/pull/6773]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
-(rebased and added fix for uClibc-build, rebased again for 24.3.25)
+(rebased and added fix for uClibc-build, rebased again for 25.12.19)
 ---
  include/flatbuffers/base.h | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
