@@ -17,7 +17,7 @@ Signed-off-by: Adam Duskett <aduskett@gmail.com>
 Signed-off-by: Adam Duskett <adam.duskett@amarulasolutions.com>
 [ Vincent Fazio: ported to Python 3.13.2 ]
 Signed-off-by: Vincent Fazio <vfazio@gmail.com>
-[ Bernd Kuhls: ported to Python 3.15.2]
+[ Bernd Kuhls: ported to Python 3.15.3]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
 ---
  Makefile.pre.in | 9 ++++++++-
@@ -85,5 +85,5 @@ index 74bf5b32cd5..5d51aafb47e 100644
  AC_CONFIG_FILES(m4_normalize([
    Makefile.pre
 -- 
-2.56.1.windows.2
+2.53.0
 
