@@ -3,8 +3,8 @@
 # brcmfmac_sdio-firmware-rpi
 #
 ################################################################################
-# Version: Commits on Dec 05, 2026
-BRCMFMAC_SDIO_FIRMWARE_RPI_VERSION = 445240053c78b4704e818c94a787eb2a08707d95
+# Version: Commits on Dec 09, 2026
+BRCMFMAC_SDIO_FIRMWARE_RPI_VERSION = d8520a3b00ed1bf6c6bd1ab7dda1cee6cdec99a3
 BRCMFMAC_SDIO_FIRMWARE_RPI_SITE = $(call github,LibreELEC,brcmfmac_sdio-firmware-rpi,$(BRCMFMAC_SDIO_FIRMWARE_RPI_VERSION))
 BRCMFMAC_SDIO_FIRMWARE_RPI_LICENSE = PROPRIETARY
 BRCMFMAC_SDIO_FIRMWARE_RPI_LICENSE_FILES = LICENSE
