@@ -18,6 +18,8 @@ Upstream lookup, chosen from the .mk file:
     https://<gitlab host>/<group>/<repo>/-/archive|releases/...
         -> GitLab API (gitlab.com, gitlab.freedesktop.org, gitlab.gnome.org, ...):
            releases for .../-/releases/<tag>/downloads, tags otherwise
+  * downloads.sourceforge.net/project/<project>/... or sourceforge.net/projects/<project>/files/...
+        -> SourceForge file RSS feed, matched against <SITE path>/<SOURCE>
   * files.pythonhosted.org      -> PyPI JSON API (also refreshes the hashed SITE path)
   * anything else               -> scan the SITE directory listing for <SOURCE>
   * OVERRIDES below             -> packages whose layout needs special handling
@@ -130,6 +132,9 @@ class Pkg:
         self.version = self._get("VERSION")
         if not self.version:
             raise UpdateError("%s_VERSION not found in %s" % (self.var, self.mk_path.name))
+        if "$(" in self.version:
+            raise UpdateError("%s_VERSION = %s uses other variables; update it by hand"
+                              % (self.var, self.version))
         self.site = self._get("SITE") or ""
         self.source = self._get("SOURCE") or "%s-$(%s_VERSION).tar.gz" % (name, self.var)
 
@@ -190,36 +195,64 @@ def gitlab_site(pkg):
     return None
 
 
-def gitlab_latest(pkg, host, project, kind, tag_expr):
-    """Newest stable version whose tag matches tag_expr (e.g. "v$(FOO_VERSION)")."""
+def version_matcher(pkg, expr):
+    """Return f(text) -> version or None, matching text against expr with its
+    $(FOO_VERSION) / $(subst .,_,$(FOO_VERSION)) placeholders filled in."""
     subst = "$(subst .,_,$(%s_VERSION))" % pkg.var
     plain = "$(%s_VERSION)" % pkg.var
+    if plain not in expr:
+        raise UpdateError("%r has no version placeholder" % expr)
+    if "$(" in expr.replace(subst, "").replace(plain, ""):
+        raise UpdateError("cannot match %r: only $(%s_VERSION) placeholders are supported"
+                          % (expr, pkg.var))
     rx = ""
-    for part in re.split(r"(%s|%s)" % (re.escape(subst), re.escape(plain)), tag_expr):
-        if part == subst:
-            rx += r"(?P<u>\d+(?:_\d+)*)"
-        elif part == plain:
-            rx += r"(?P<v>\d[0-9A-Za-z.\-]*)"
+    for part in re.split(r"(%s|%s)" % (re.escape(subst), re.escape(plain)), expr):
+        if part in (subst, plain):
+            g = "u" if part == subst else "v"
+            if "(?P<%s>" % g in rx:
+                rx += "(?P=%s)" % g
+            else:
+                rx += r"(?P<u>\d+(?:_\d+)*)" if g == "u" else r"(?P<v>\d[0-9A-Za-z.\-]*)"
         else:
             rx += re.escape(part)
-    if rx == re.escape(tag_expr):
-        raise UpdateError("GitLab tag %r has no version placeholder" % tag_expr)
     rx = re.compile(rx + "$")
 
+    def match(text):
+        m = rx.match(text)
+        if not m:
+            return None
+        return m.group("v") if "v" in rx.groupindex else m.group("u").replace("_", ".")
+    return match
+
+
+def gitlab_latest(pkg, host, project, kind, tag_expr):
+    """Newest stable version whose tag matches tag_expr (e.g. "v$(FOO_VERSION)")."""
+    match = version_matcher(pkg, tag_expr)
     api = "https://%s/api/v4/projects/%s/%s" % (
         host, urllib.parse.quote(project, safe=""),
         "releases?per_page=100" if kind == "releases"
         else "repository/tags?per_page=100&order_by=version&sort=desc")
     names = [t["tag_name" if kind == "releases" else "name"] for t in json.loads(http_get(api))]
-    found = []
-    for name in names:
-        m = rx.match(name)
-        if m:
-            found.append(m.group("v") if m.groupdict().get("v") else m.group("u").replace("_", "."))
+    found = [v for v in map(match, names) if v]
     if not found:
         raise UpdateError("no GitLab %s of %s on %s match %r" % (kind, project, host, tag_expr))
     # freedesktop-style pre-releases: x.y.9z (weston 16.0.92, libinput 1.32.901)
     found = [v for v in found if not re.match(r"\d+\.\d+\.9\d+$", v)]
+    return newest(found)
+
+
+def sourceforge_latest(pkg, project, path):
+    """Newest stable version whose <path>/<SOURCE> appears in the project's file RSS feed."""
+    match = version_matcher(pkg, urllib.parse.unquote(path) + "/" + pkg.source)
+    # the feed holds at most 100 files, newest first: restrict it to the fixed part of path
+    fixed = path.split("$(", 1)[0].rsplit("/", 1)[0] or "/"
+    rss = http_get("https://sourceforge.net/projects/%s/rss?limit=100&path=%s"
+                   % (project, urllib.parse.quote(urllib.parse.unquote(fixed))))
+    files = re.findall(r"<link>https://sourceforge\.net/projects/[^/]+/files(/[^<]+)/download</link>", rss)
+    found = [v for v in (match(urllib.parse.unquote(f)) for f in files) if v]
+    if not found:
+        raise UpdateError("no file in SourceForge project %s matches %s/%s"
+                          % (project, urllib.parse.unquote(path), pkg.source))
     return newest(found)
 
 
@@ -267,6 +300,16 @@ def find_latest(pkg):
         host, project, kind, tag_expr, template = gl
         new = gitlab_latest(pkg, host, project, kind, tag_expr)
         url = pkg.expand(template, new) + "/" + pkg.expand(pkg.source, new)
+        return dict(version=new, url=url, site=None)
+
+    # SourceForge: downloads.sourceforge.net/project/<project>/<path>
+    # or sourceforge.net/projects/<project>/files/<path>
+    m = re.match(r"https?://(?:downloads\.sourceforge\.net/project|sourceforge\.net/projects)"
+                 r"/([^/]+)(?:/files)?(/.*)?$", pkg.site.rstrip("/"))
+    if m:
+        project, path = m.group(1), m.group(2) or ""
+        new = sourceforge_latest(pkg, project, path)
+        url = pkg.expand(pkg.site, new).rstrip("/") + "/" + pkg.expand(pkg.source, new)
         return dict(version=new, url=url, site=None)
 
     # PyPI
