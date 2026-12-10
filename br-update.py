@@ -14,6 +14,10 @@ For every package given, the script
 Upstream lookup, chosen from the .mk file:
   * $(call github,org,repo,...) or github.com/<org>/<repo>/releases/download/...
         -> GitHub releases/latest (falls back to tags)
+  * $(call gitlab,...), $(call gitlabfreedesktop,...) or
+    https://<gitlab host>/<group>/<repo>/-/archive|releases/...
+        -> GitLab API (gitlab.com, gitlab.freedesktop.org, gitlab.gnome.org, ...):
+           releases for .../-/releases/<tag>/downloads, tags otherwise
   * files.pythonhosted.org      -> PyPI JSON API (also refreshes the hashed SITE path)
   * anything else               -> scan the SITE directory listing for <SOURCE>
   * OVERRIDES below             -> packages whose layout needs special handling
@@ -39,6 +43,7 @@ import sys
 import tarfile
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -159,6 +164,65 @@ def github_latest_tag(org, repo):
         return newest([t["name"] for t in tags])
 
 
+GITLAB_CALLS = {"gitlab": "gitlab.com", "gitlabfreedesktop": "gitlab.freedesktop.org"}
+
+
+def gitlab_site(pkg):
+    """Return (host, project, kind, tag_expr, site_template) for a GitLab SITE, or None.
+
+    project is a "group/repo" path or a numeric id; kind is "releases" or "tags".
+    """
+    m = re.match(r"\$\(call (gitlab|gitlabfreedesktop),([^,]+),([^,]+),(.+)\)$", pkg.site)
+    if m:
+        call, group, repo, tag_expr = m.groups()
+        host = GITLAB_CALLS[call]
+        return (host, "%s/%s" % (group, repo), "tags", tag_expr,
+                "https://%s/%s/%s/-/archive/%s" % (host, group, repo, tag_expr))
+    m = re.match(r"https://([^/]*gitlab[^/]*)/(.+?)/-/(archive|releases)/([^/]+)", pkg.site)
+    if m:
+        host, project, kind, tag_expr = m.groups()
+        return host, project, "releases" if kind == "releases" else "tags", tag_expr, pkg.site
+    m = re.match(r"https://([^/]*gitlab[^/]*)/api/v4/projects/(\d+)/packages/generic/[^/]+/([^/]+)$",
+                 pkg.site)
+    if m:
+        host, project, tag_expr = m.groups()
+        return host, project, "tags", tag_expr, pkg.site
+    return None
+
+
+def gitlab_latest(pkg, host, project, kind, tag_expr):
+    """Newest stable version whose tag matches tag_expr (e.g. "v$(FOO_VERSION)")."""
+    subst = "$(subst .,_,$(%s_VERSION))" % pkg.var
+    plain = "$(%s_VERSION)" % pkg.var
+    rx = ""
+    for part in re.split(r"(%s|%s)" % (re.escape(subst), re.escape(plain)), tag_expr):
+        if part == subst:
+            rx += r"(?P<u>\d+(?:_\d+)*)"
+        elif part == plain:
+            rx += r"(?P<v>\d[0-9A-Za-z.\-]*)"
+        else:
+            rx += re.escape(part)
+    if rx == re.escape(tag_expr):
+        raise UpdateError("GitLab tag %r has no version placeholder" % tag_expr)
+    rx = re.compile(rx + "$")
+
+    api = "https://%s/api/v4/projects/%s/%s" % (
+        host, urllib.parse.quote(project, safe=""),
+        "releases?per_page=100" if kind == "releases"
+        else "repository/tags?per_page=100&order_by=version&sort=desc")
+    names = [t["tag_name" if kind == "releases" else "name"] for t in json.loads(http_get(api))]
+    found = []
+    for name in names:
+        m = rx.match(name)
+        if m:
+            found.append(m.group("v") if m.groupdict().get("v") else m.group("u").replace("_", "."))
+    if not found:
+        raise UpdateError("no GitLab %s of %s on %s match %r" % (kind, project, host, tag_expr))
+    # freedesktop-style pre-releases: x.y.9z (weston 16.0.92, libinput 1.32.901)
+    found = [v for v in found if not re.match(r"\d+\.\d+\.9\d+$", v)]
+    return newest(found)
+
+
 def find_latest(pkg):
     """Return dict(version=..., url=..., site=<new SITE or None>)."""
     old = pkg.version
@@ -195,6 +259,14 @@ def find_latest(pkg):
         new = tag[len(prefix):]
         url = pkg.expand(pkg.site, new) + "/" + pkg.expand(pkg.source, new)
         url = url.replace("https://github.com", GITHUB_WEB, 1)
+        return dict(version=new, url=url, site=None)
+
+    # GitLab: $(call gitlab*,...) or https://<gitlab host>/<project>/-/archive|releases/...
+    gl = gitlab_site(pkg)
+    if gl:
+        host, project, kind, tag_expr, template = gl
+        new = gitlab_latest(pkg, host, project, kind, tag_expr)
+        url = pkg.expand(template, new) + "/" + pkg.expand(pkg.source, new)
         return dict(version=new, url=url, site=None)
 
     # PyPI
