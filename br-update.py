@@ -381,7 +381,7 @@ def rewrite_hash_file(path, old_source, new_source, tarball, notes,
                 continue
             out.append("%s  %s  %s" % (algo, hashlib.new(algo, data).hexdigest(), new_fname))
             notes.append("%s -> %s (renamed and re-hashed)" % (fname, new_fname))
-    path.write_text("\n".join(out) + "\n")
+    path.write_bytes(("\n".join(out) + "\n").encode())
 
 
 def rewrite_mk(pkg, new_version, new_site):
@@ -391,7 +391,7 @@ def rewrite_mk(pkg, new_version, new_site):
     if new_site and new_site != pkg.site:
         text = re.sub(r"^(%s_SITE\s*[:?]?=\s*).+$" % pkg.var,
                       lambda m: m.group(1) + new_site, text, count=1, flags=re.M)
-    pkg.mk_path.write_text(text)
+    pkg.mk_path.write_bytes(text.encode())
 
 
 # -------------------------------------------------------------------- main --
