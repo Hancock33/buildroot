@@ -1,5 +1,5 @@
 # md5, sha256 from https://pypi.org/pypi/idna/json
-md5  83dc2883fbf488668ddd4e08148223a4  idna-3.21.tar.gz
-sha256  13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb  idna-3.21.tar.gz
+md5  d9d60d55416916bb0d983709ebe54937  idna-3.22.tar.gz
+sha256  136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed  idna-3.22.tar.gz
 # Locally computed sha256 checksums
 sha256  1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04  LICENSE.md
