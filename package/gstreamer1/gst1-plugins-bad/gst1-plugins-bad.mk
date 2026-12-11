@@ -147,6 +147,7 @@ endif
 # batocera
 ifeq ($(BR2_PACKAGE_LIBLC3),y)
 GST1_PLUGINS_BAD_DEPENDENCIES += liblc3
+GST1_PLUGINS_BAD_CONF_OPTS += -Dlc3=enabled
 endif
 
 ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_ACCURIP),y)
@@ -549,6 +550,21 @@ GST1_PLUGINS_BAD_CONF_OPTS += -Dvmnc=disabled
 endif
 
 # Plugins with dependencies
+
+# batocera - add vulkan support
+ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VULKAN),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dvulkan=enabled -Dvulkan-video=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += vulkan-headers vulkan-loader host-glslang
+ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_WAYLAND)$(BR2_PACKAGE_XORG7),yy)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dvulkan-windowing=wayland,x11 -Dx11=enabled
+else ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_WAYLAND),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dvulkan-windowing=wayland
+else ifeq ($(BR2_PACKAGE_XORG7),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dvulkan-windowing=x11 -Dx11=enabled
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dvulkan-windowing=auto
+endif
+endif
 
 ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_AES),y)
 GST1_PLUGINS_BAD_CONF_OPTS += -Daes=enabled
