@@ -7,7 +7,7 @@
 # Debian start-stop-daemon is part of dpkg. Since start-stop-daemon is the only
 # interesting tool in it, we call the buildroot package start-stop-daemon.
 
-START_STOP_DAEMON_VERSION = 1.23.11
+START_STOP_DAEMON_VERSION = 1.23.12
 START_STOP_DAEMON_SOURCE = dpkg_$(START_STOP_DAEMON_VERSION).tar.xz
 START_STOP_DAEMON_SITE = http://deb.debian.org/debian/pool/main/d/dpkg
 START_STOP_DAEMON_CONF_OPTS = \

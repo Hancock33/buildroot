@@ -1,4 +1,4 @@
-# From http://deb.debian.org/debian/pool/main/d/dpkg/dpkg_1.23.11.dsc
-sha256  4baf0632157bfac430b7dc1fe8800ea0787dac91f8bb272404ae19d98e569dd3  dpkg_1.23.11.tar.xz
+# From http://deb.debian.org/debian/pool/main/d/dpkg/dpkg_1.23.12.dsc
+sha256  829e7a454f61232b33372c1564b803ab16cfc98e08bd2ec1e2b94bdb1fb97502  dpkg_1.23.12.tar.xz
 # Locally computed
 sha256  ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6  COPYING
