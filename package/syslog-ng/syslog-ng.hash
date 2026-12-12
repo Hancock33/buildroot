@@ -1,5 +1,5 @@
-# From https://github.com/syslog-ng/syslog-ng/releases/tag/syslog-ng-4.13.0
-sha256  e82daa3139d1cd790f2d8f2699c70b56a521d8e5218f7e52633dfad1b1f63297  syslog-ng-4.13.0.tar.gz
+# From https://github.com/syslog-ng/syslog-ng/releases/tag/syslog-ng-4.13.1
+sha256  aba5e2d59185974c6fcfa3ea0b9841d51e11d5ed5563809aa2049cb3993db13b  syslog-ng-4.13.1.tar.gz
 # Locally computed
 sha256  d7d51f8d0f6ee9757a371080e7f5fa19ac73afbef14db6e981705cf1ec813d6b  COPYING
 sha256  ce3324c9f22299cfc7c281e5a6ab40fbe9c2ea1a67cee87226cb8cd39db1e1d2  GPL.txt
