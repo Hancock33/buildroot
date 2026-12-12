@@ -1,6 +1,6 @@
 # Locally calculated after checking pgp signature
-# https://dbus.freedesktop.org/releases/dbus/dbus-1.16.2.tar.xz.asc
-# using key 36EC5A6448A4F5EF79BEFE98E05AE1478F814C4F
+# https://dbus.freedesktop.org/releases/dbus/dbus-1.16.6.tar.xz.asc
+# using key 7A073AD1AE694FA25BFF62E5235C099D3EB33076
 sha256  b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a  dbus-1.16.6.tar.xz
 
 # Locally calculated
