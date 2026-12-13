@@ -1,18 +1,24 @@
-diff -Naur lua-5.5.1.oirg/src/lua.c lua-5.5.1/src/lua.c
---- lua-5.5.1.oirg/src/lua.c	2026-07-24 11:23:07.000000000 +0100
-+++ lua-5.5.1/src/lua.c	2026-08-08 18:52:11.468210116 +0100
-@@ -438,6 +438,14 @@
- 
- #define lua_stdin_is_tty()	_isatty(_fileno(stdin))
+Add support of linenoise (replace readline)
+
+Upstream: http://lua-users.org/lists/lua-l/2010-03/msg00879.html
+Signed-off-by: Francois Perrad <francois.perrad@gadz.org>
+
+Index: b/src/lua.c
+===================================================================
+--- a/src/lua.c
++++ b/src/lua.c
+@@ -470,6 +470,14 @@ static int handle_luainit (lua_State *L) {
+ #define lua_saveline(line)	add_history(line)
+ #define lua_freeline(line)	free(line)
  
 +#elif defined(LUA_USE_LINENOISE)
 +
 +#include <linenoise.h>
-+#define lua_initreadline(L)    ((void)L)
-+#define lua_readline(L,b,p)    ((void)L, ((b)=linenoise(p)) != NULL)
-+#define lua_saveline(L,line)   ((void)L, linenoiseHistoryAdd(line))
-+#define lua_freeline(L,b)      ((void)L, free(b))
++#define lua_initreadline(L)	((void)L)
++#define lua_readline(buff,prompt)	((void)buff, linenoise(prompt))
++#define lua_saveline(line)	linenoiseHistoryAdd(line)
++#define lua_freeline(line)	free(line)
 +
- #else				/* }{ */
+ #else		/* }{ */
+ /* use dynamically loaded readline (or nothing) */
  
- /* ISO C definition */

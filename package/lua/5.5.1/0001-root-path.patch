@@ -1,6 +1,12 @@
-diff -Naur lua-5.5.1.oirg/src/luaconf.h lua-5.5.1/src/luaconf.h
---- lua-5.5.1.oirg/src/luaconf.h	2026-07-24 11:23:07.000000000 +0100
-+++ lua-5.5.1/src/luaconf.h	2026-08-08 18:46:27.688326647 +0100
+Adjust installation location to /usr.
+
+Upstream: N/A specific for Buildroot build
+Signed-off-by: Francois Perrad <francois.perrad@gadz.org>
+
+Index: b/src/luaconf.h
+===================================================================
+--- a/src/luaconf.h
++++ b/src/luaconf.h
 @@ -241,7 +241,7 @@
  
  #else			/* }{ */
@@ -9,3 +15,4 @@ diff -Naur lua-5.5.1.oirg/src/luaconf.h lua-5.5.1/src/luaconf.h
 +#define LUA_ROOT	"/usr/"
  #define LUA_LDIR	LUA_ROOT "share/lua/" LUA_VDIR "/"
  #define LUA_CDIR	LUA_ROOT "lib/lua/" LUA_VDIR "/"
+ 
