@@ -9,6 +9,6 @@ XAPP_LISTRES_SOURCE = listres-$(XAPP_LISTRES_VERSION).tar.xz
 XAPP_LISTRES_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_LISTRES_LICENSE = MIT
 XAPP_LISTRES_LICENSE_FILES = COPYING
-XAPP_LISTRES_DEPENDENCIES = xlib_libX11 xlib_libXaw xlib_libXmu xlib_libXt
+XAPP_LISTRES_DEPENDENCIES = host-pkgconf xlib_libX11 xlib_libXaw xlib_libXmu xlib_libXt
 
-$(eval $(autotools-package))
+$(eval $(meson-package))

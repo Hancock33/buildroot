@@ -13,5 +13,5 @@ XUTIL_MAKEDEPEND_LICENSE_FILES = COPYING
 XUTIL_MAKEDEPEND_DEPENDENCIES = xorgproto host-pkgconf
 HOST_XUTIL_MAKEDEPEND_DEPENDENCIES = host-xorgproto host-pkgconf
 
-$(eval $(autotools-package))
-$(eval $(host-autotools-package))
+$(eval $(meson-package))
+$(eval $(host-meson-package))

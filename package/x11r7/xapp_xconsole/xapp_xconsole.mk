@@ -9,9 +9,9 @@ XAPP_XCONSOLE_SOURCE = xconsole-$(XAPP_XCONSOLE_VERSION).tar.xz
 XAPP_XCONSOLE_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XCONSOLE_LICENSE = MIT
 XAPP_XCONSOLE_LICENSE_FILES = COPYING
-XAPP_XCONSOLE_DEPENDENCIES = \
+XAPP_XCONSOLE_DEPENDENCIES = host-pkgconf \
 	xlib_libX11 xlib_libXaw xlib_libXt xorgproto \
 	xlib_libXmu
-XAPP_XCONSOLE_CONF_OPTS = --with-appdefaultdir=/usr/share/X11/app-defaults
+XAPP_XCONSOLE_CONF_OPTS = -Dappdefaultdir=/usr/share/X11/app-defaults
 
-$(eval $(autotools-package))
+$(eval $(meson-package))

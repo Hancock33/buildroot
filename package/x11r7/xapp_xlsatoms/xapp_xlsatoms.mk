@@ -9,6 +9,6 @@ XAPP_XLSATOMS_SOURCE = xlsatoms-$(XAPP_XLSATOMS_VERSION).tar.xz
 XAPP_XLSATOMS_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XLSATOMS_LICENSE = MIT
 XAPP_XLSATOMS_LICENSE_FILES = COPYING
-XAPP_XLSATOMS_DEPENDENCIES = xlib_libX11 xlib_libXmu
+XAPP_XLSATOMS_DEPENDENCIES = host-pkgconf xlib_libX11 xlib_libXmu
 
-$(eval $(autotools-package))
+$(eval $(meson-package))

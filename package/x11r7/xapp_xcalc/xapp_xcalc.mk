@@ -9,8 +9,7 @@ XAPP_XCALC_SOURCE = xcalc-$(XAPP_XCALC_VERSION).tar.xz
 XAPP_XCALC_SITE = https://xorg.freedesktop.org/releases/individual/app
 XAPP_XCALC_LICENSE = MIT
 XAPP_XCALC_LICENSE_FILES = COPYING
-XAPP_XCALC_INSTALL_TARGET_OPTS = DESTDIR=$(TARGET_DIR) install-exec install-data
-XAPP_XCALC_DEPENDENCIES = xlib_libXaw
-XAPP_XCALC_CONF_OPTS = --with-appdefaultdir=/usr/share/X11/app-defaults
+XAPP_XCALC_DEPENDENCIES = host-pkgconf xlib_libXaw
+XAPP_XCALC_CONF_OPTS = -Dappdefaultdir=/usr/share/X11/app-defaults
 
-$(eval $(autotools-package))
+$(eval $(meson-package))

@@ -9,6 +9,6 @@ XAPP_XSTDCMAP_SOURCE = xstdcmap-$(XAPP_XSTDCMAP_VERSION).tar.xz
 XAPP_XSTDCMAP_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XSTDCMAP_LICENSE = MIT
 XAPP_XSTDCMAP_LICENSE_FILES = COPYING
-XAPP_XSTDCMAP_DEPENDENCIES = xlib_libX11 xlib_libXmu
+XAPP_XSTDCMAP_DEPENDENCIES = host-pkgconf xlib_libX11 xlib_libXmu
 
-$(eval $(autotools-package))
+$(eval $(meson-package))

@@ -9,6 +9,6 @@ XAPP_XDRIINFO_SOURCE = xdriinfo-$(XAPP_XDRIINFO_VERSION).tar.xz
 XAPP_XDRIINFO_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XDRIINFO_LICENSE = MIT
 XAPP_XDRIINFO_LICENSE_FILES = COPYING
-XAPP_XDRIINFO_DEPENDENCIES = libgl xlib_libX11 xorgproto
+XAPP_XDRIINFO_DEPENDENCIES = host-pkgconf libgl xlib_libX11 xorgproto
 
-$(eval $(autotools-package))
+$(eval $(meson-package))
