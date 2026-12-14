@@ -146,6 +146,12 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_NE10
+	bool "ne10 has been removed"
+	select BR2_LEGACY
+	help
+	  ne10 is unmaintained and has been removed
+
 config BR2_KERNEL_HEADERS_5_15
 	bool "kernel headers version 5.15.x are no longer supported"
 	select BR2_LEGACY
@@ -206,10 +212,6 @@ config BR2_PACKAGE_PYTHON_DBUS_NEXT
 	  The python-dbus-next package has been removed, as it is no
 	  longer maintained upstream. python-dbus-fast, which provides a
 	  drop-in replacement, has been selected instead.
-
-###############################################################################
-
-comment "Legacy options removed in 2027.02"
 
 config BR2_PACKAGE_LUA_5_3
 	bool "Lua 5.3.x version removed"
