@@ -12,8 +12,8 @@ LLVM_CMAKE_LICENSE = Apache-2.0 with exceptions
 
 define HOST_LLVM_CMAKE_INSTALL_CMDS
 	mkdir -p $(HOST_DIR)/lib/cmake/llvm/Modules
-	cp -Rv $(@D)/cmake/Modules/* $(HOST_DIR)/lib/cmake/llvm/Modules
-	ln -sf $(HOST_DIR)/lib/cmake/llvm/Modules/* $(HOST_DIR)/lib/cmake/llvm/
+	cp -R $(@D)/cmake/Modules/* $(HOST_DIR)/lib/cmake/llvm/Modules
+	cd $(HOST_DIR)/lib/cmake/llvm && ln -sf Modules/* .
 endef
 
 $(eval $(host-generic-package))

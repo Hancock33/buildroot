@@ -11,8 +11,8 @@ LLVM_RUNTIMES_DL_SUBDIR = llvm-project
 LLVM_RUNTIMES_LICENSE = Apache-2.0 with exceptions
 
 define HOST_LLVM_RUNTIMES_INSTALL_CMDS
-	mkdir -p $(HOST_DIR)/lib/cmake/llvm/Modules
-	cp -Rv $(@D)/runtimes/cmake/Modules/* $(HOST_DIR)/lib/cmake/llvm
+	mkdir -p $(HOST_DIR)/lib/cmake/llvm
+	cp -R $(@D)/runtimes/cmake/Modules/* $(HOST_DIR)/lib/cmake/llvm
 endef
 
 $(eval $(host-generic-package))

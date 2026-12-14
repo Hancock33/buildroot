@@ -10,6 +10,7 @@ LLD_SOURCE = $(LLVM_PROJECT_SOURCE)
 LLD_DL_SUBDIR = llvm-project
 LLD_LICENSE = Apache-2.0 with exceptions
 LLD_LICENSE_FILES = LICENSE.TXT
+LLD_CPE_ID_VENDOR = llvm
 LLD_SUBDIR = lld
 LLD_SUPPORTS_IN_SOURCE_BUILD = NO
 HOST_LLD_DEPENDENCIES = host-llvm host-llvm-libunwind host-clang

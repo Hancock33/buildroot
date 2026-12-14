@@ -14,6 +14,5 @@ config BR2_PACKAGE_COMPILER_RT
 	  https://compiler-rt.llvm.org/
 
 comment "compiler-rt requires llvm to be enabled, a glibc toolchain, gcc >= 15, host gcc >= 7"
-	depends on !BR2_PACKAGE_LLVM
-	depends on !BR2_TOOLCHAIN_USES_GLIBC || !BR2_HOST_GCC_AT_LEAST_7 \
-		|| !BR2_TOOLCHAIN_GCC_AT_LEAST_15
+	depends on !BR2_PACKAGE_LLVM || !BR2_TOOLCHAIN_USES_GLIBC \
+		|| !BR2_HOST_GCC_AT_LEAST_7 || !BR2_TOOLCHAIN_GCC_AT_LEAST_15

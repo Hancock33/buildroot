@@ -24,7 +24,7 @@ LLVM_CONF_OPTS += -DCMAKE_MODULE_PATH=$(HOST_DIR)/lib/cmake/llvm -DLLVM_BINUTILS
 
 # Build with Os
 LLVM_CONF_OPTS += -DCMAKE_C_FLAGS="-Os $(subst ",,$(BR2_TARGET_OPTIMIZATION))"
-LLVM_CONF_OPTS += -DCMAKE_CXX_FLAGS="-Os  $(subst ",,$(BR2_TARGET_OPTIMIZATION))"
+LLVM_CONF_OPTS += -DCMAKE_CXX_FLAGS="-Os $(subst ",,$(BR2_TARGET_OPTIMIZATION))"
 
 # Don't build clang libcxx libcxxabi lldb compiler-rt lld polly as llvm subprojects
 # This flag assumes that projects are checked out side-by-side and not nested
@@ -80,6 +80,9 @@ endif
 
 # Use native llvm-tblgen from host-llvm (needed for cross-compilation)
 LLVM_CONF_OPTS += -DLLVM_TABLEGEN=$(HOST_DIR)/bin/llvm-tblgen
+
+# Reuse the host-llvm tools instead of building a nested native tree
+LLVM_CONF_OPTS += -DLLVM_NATIVE_TOOL_DIR=$(HOST_DIR)/bin
 
 # Use native llvm-config from host-llvm (needed for cross-compilation)
 LLVM_CONF_OPTS += -DLLVM_CONFIG_PATH=$(HOST_DIR)/bin/llvm-config
@@ -196,8 +199,9 @@ LLVM_CONF_OPTS += -DLLVM_HOST_TRIPLE=$(GNU_TARGET_NAME)
 HOST_LLVM_CONF_OPTS += \
 	-DLLVM_ENABLE_BINDINGS=OFF
 
-# Builds a release host tablegen that gets used during the LLVM build.
-HOST_LLVM_CONF_OPTS += -DLLVM_OPTIMIZED_TABLEGEN=ON
+# The host build is already Release, so a separate optimized tablegen
+# build would only duplicate work.
+HOST_LLVM_CONF_OPTS += -DLLVM_OPTIMIZED_TABLEGEN=OFF
 
 # Keep llvm utility binaries for the host. llvm-tblgen is built anyway as
 # CMakeLists.txt has add_subdirectory(utils/TableGen) unconditionally.
@@ -249,11 +253,11 @@ LLVM_CONF_OPTS += \
 
 HOST_LLVM_CONF_OPTS += \
 	-DLLVM_ENABLE_WARNINGS=ON \
-	-DLLVM_ENABLE_PEDANTIC=ON \
+	-DLLVM_ENABLE_PEDANTIC=OFF \
 	-DLLVM_ENABLE_WERROR=OFF
 LLVM_CONF_OPTS += \
 	-DLLVM_ENABLE_WARNINGS=ON \
-	-DLLVM_ENABLE_PEDANTIC=ON \
+	-DLLVM_ENABLE_PEDANTIC=OFF \
 	-DLLVM_ENABLE_WERROR=OFF
 
 HOST_LLVM_CONF_OPTS += \

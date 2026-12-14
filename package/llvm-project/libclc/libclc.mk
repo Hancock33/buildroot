@@ -10,7 +10,8 @@ LIBCLC_SOURCE = $(LLVM_PROJECT_SOURCE)
 LIBCLC_DL_SUBDIR = llvm-project
 LIBCLC_LICENSE = Apache-2.0 with exceptions or MIT
 LIBCLC_LICENSE_FILES = LICENSE.TXT
-LIBCLC_SUBDIR= libclc
+LIBCLC_CPE_ID_VENDOR = llvm
+LIBCLC_SUBDIR = libclc
 
 LIBCLC_DEPENDENCIES = host-clang host-llvm host-spirv-llvm-translator
 HOST_LIBCLC_DEPENDENCIES = host-clang host-llvm host-spirv-llvm-translator

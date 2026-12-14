@@ -6,7 +6,7 @@ config BR2_PACKAGE_LLVM_OPENMP
 	help
 	  LLVM's OpenMP runtime library (libomp) provides a high-performance
 	  implementation of the OpenMP API specification for shared-memory
-	  parallel programming. 
+	  parallel programming.
 
 	  http://openmp.llvm.org/
 
