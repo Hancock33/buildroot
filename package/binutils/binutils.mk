@@ -15,17 +15,20 @@ BINUTILS_SITE ?= $(BR2_GNU_MIRROR)/binutils
 BINUTILS_SOURCE ?= binutils-$(BINUTILS_VERSION).tar.xz
 
 ifeq ($(BR2_BINUTILS_VERSION_GIT),y)
-    # git describe --abbrev=40 origin/binutils-2_46-branch | cut -d '-' -f 2-
+    # git describe --abbrev=40 origin/binutils-2_47-branch | cut -d '-' -f 2-
     BINUTILS_VERSION = 2_47-124-g29b716ffc24ac194fa47fb4d42b6b72af55efa29
     BINUTILS_SITE = https://github.com/RTEMS/sourceware-mirror-binutils-gdb.git
     BINUTILS_SITE_METHOD = git
     BINUTILS_SOURCE = binutils-$(BINUTILS_VERSION).tar.gz
     BINUTILS_FROM_GIT = y
+    # The generated git tarball is not reproducible, so has no hash entry
+    BR_NO_CHECK_HASH_FOR += $(BINUTILS_SOURCE)
 endif
 
 BINUTILS_EXTRA_CONFIG_OPTIONS = $(call qstrip,$(BR2_BINUTILS_EXTRA_CONFIG_OPTIONS))
 BINUTILS_INSTALL_STAGING = YES
 BINUTILS_DEPENDENCIES = zlib $(TARGET_NLS_DEPENDENCIES)
+HOST_BINUTILS_DEPENDENCIES = host-zlib
 BINUTILS_MAKE_OPTS = LIBS=$(TARGET_NLS_LIBS)
 BINUTILS_LICENSE = GPL-3.0+, GPL-2.0+, LGPL-2.1+
 BINUTILS_LICENSE_FILES = COPYING COPYING3 COPYING.LIB
@@ -34,6 +37,15 @@ BINUTILS_CPE_ID_VENDOR = gnu
 ifeq ($(BINUTILS_FROM_GIT),y)
 BINUTILS_DEPENDENCIES += host-flex host-bison
 HOST_BINUTILS_DEPENDENCIES += host-flex host-bison
+
+# There is no patch directory matching the git version, so apply the
+# patches of the release the git snapshot is based on.
+BINUTILS_GIT_PATCH_DIR = $(BINUTILS_PKGDIR)/2.47
+define BINUTILS_APPLY_GIT_PATCHES
+	$(APPLY_PATCHES) $(@D) $(BINUTILS_GIT_PATCH_DIR) \*.patch
+endef
+BINUTILS_POST_PATCH_HOOKS += BINUTILS_APPLY_GIT_PATCHES
+HOST_BINUTILS_POST_PATCH_HOOKS += BINUTILS_APPLY_GIT_PATCHES
 endif
 
 # When binutils sources are fetched from the binutils-gdb repository,
@@ -41,7 +53,8 @@ endif
 # disable it.
 BINUTILS_DISABLE_GDB_CONF_OPTS = \
 	--disable-sim \
-	--disable-gdb
+	--disable-gdb \
+	--disable-gdbserver
 
 # We need to specify host & target to avoid breaking ARM EABI
 #
@@ -59,6 +72,7 @@ BINUTILS_CONF_OPTS = \
 	--enable-install-libiberty \
 	--enable-build-warnings=no \
 	--with-system-zlib \
+	--without-debuginfod \
 	--disable-gprofng \
 	$(BINUTILS_DISABLE_GDB_CONF_OPTS) \
 	$(BINUTILS_EXTRA_CONFIG_OPTIONS) \
@@ -101,6 +115,7 @@ HOST_BINUTILS_CONF_OPTS = \
 	--target=$(GNU_TARGET_NAME) \
 	--disable-shared \
 	--enable-static \
+	--with-system-zlib \
 	--with-sysroot=$(STAGING_DIR) \
 	--enable-poison-system-directories \
 	--without-debuginfod \
@@ -171,17 +186,17 @@ define HOST_BINUTILS_FIXUP_HARDLINKS
 endef
 HOST_BINUTILS_POST_INSTALL_HOOKS += HOST_BINUTILS_FIXUP_HARDLINKS
 
-# batocera
-BINUTILSUSR_TOOLS = strings
-define HOST_BINUTILSUSR_FIXUP_HARDLINKS
-	$(foreach tool,$(BINUTILSUSR_TOOLS),\
-		rm -f $(HOST_DIR)/$(GNU_TARGET_NAME)/usr/bin/$(tool) && \
-		mkdir -p $(HOST_DIR)/$(GNU_TARGET_NAME)/sysroot/usr/bin/ && \
+# batocera: also provide cross tools (e.g. strings) in the sysroot's /usr/bin
+BINUTILS_SYSROOT_TOOLS = strings
+define HOST_BINUTILS_INSTALL_SYSROOT_TOOLS
+	mkdir -p $(HOST_DIR)/$(GNU_TARGET_NAME)/sysroot/usr/bin
+	$(foreach tool,$(BINUTILS_SYSROOT_TOOLS),\
+		rm -f $(HOST_DIR)/$(GNU_TARGET_NAME)/sysroot/usr/bin/$(tool) && \
 		cp -a $(HOST_DIR)/bin/$(GNU_TARGET_NAME)-$(tool) \
 			$(HOST_DIR)/$(GNU_TARGET_NAME)/sysroot/usr/bin/$(tool)
 	)
 endef
-HOST_BINUTILS_POST_INSTALL_HOOKS += HOST_BINUTILSUSR_FIXUP_HARDLINKS
+HOST_BINUTILS_POST_INSTALL_HOOKS += HOST_BINUTILS_INSTALL_SYSROOT_TOOLS
 
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
