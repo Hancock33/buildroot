@@ -44,14 +44,14 @@ HOST_CCACHE_CONF_OPTS += \
 HOST_CCACHE_DEFAULT_CCACHE_DIR = $(patsubst $(HOME)/%,%,$(BR_CACHE_DIR))
 
 define HOST_CCACHE_PATCH_CONFIGURATION
-	sed -i 's,getenv("CCACHE_DIR"),getenv("BR_CACHE_DIR"),' $(@D)/src/ccache/config.cpp
-	sed -i 's,".ccache","$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
-	sed -i 's,"/.cache/ccache","/$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
-	sed -i 's,"/.config/ccache","/$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
-	sed -i 's,getenv("XDG_CACHE_HOME"),nullptr,' $(@D)/src/ccache/config.cpp
-	sed -i 's,getenv("XDG_CONFIG_HOME"),nullptr,' $(@D)/src/ccache/config.cpp
-	grep -q 'getenv("BR_CACHE_DIR")' $(@D)/src/ccache/config.cpp
-	! grep -qE 'getenv\("(CCACHE_DIR|XDG_CACHE_HOME|XDG_CONFIG_HOME)"\)' $(@D)/src/ccache/config.cpp
+	sed -i 's,getenv_path("CCACHE_DIR"),getenv_path("BR_CACHE_DIR"),' $(@D)/src/ccache/config.cpp
+	sed -i 's,"\.ccache","$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
+	sed -i 's,"\.cache/ccache","$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
+	sed -i 's,"\.config/ccache","$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
+	sed -i 's,util::getenv_path("XDG_CACHE_HOME"),std::optional<fs::path>(),' $(@D)/src/ccache/config.cpp
+	sed -i 's,util::getenv_path("XDG_CONFIG_HOME"),std::optional<fs::path>(),' $(@D)/src/ccache/config.cpp
+	grep -q 'getenv_path("BR_CACHE_DIR")' $(@D)/src/ccache/config.cpp
+	! grep -qE 'getenv(_path)?\("(CCACHE_DIR|XDG_CACHE_HOME|XDG_CONFIG_HOME)"\)' $(@D)/src/ccache/config.cpp
 endef
 
 HOST_CCACHE_POST_PATCH_HOOKS += HOST_CCACHE_PATCH_CONFIGURATION
