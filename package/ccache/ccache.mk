@@ -14,7 +14,7 @@ CCACHE_CMAKE_BACKEND = make
 # Do not add a recursive dependency to its own
 HOST_CCACHE_ADD_CCACHE_DEPENDENCY = NO
 
-HOST_CCACHE_DEPENDENCIES = host-hiredis host-zstd host-xxhash host-blake3
+HOST_CCACHE_DEPENDENCIES = host-zstd host-xxhash host-blake3
 
 # We are ccache, so we can't use ccache
 HOST_CCACHE_CONF_OPTS += \
@@ -23,14 +23,14 @@ HOST_CCACHE_CONF_OPTS += \
 	-DCCACHE_DEV_MODE=OFF \
 	-DDEP_BLAKE3=SYSTEM \
 	-DDEP_FMT=BUNDLED \
-	-DDEP_CPPHTTPLIB=BUNDLED \
-	-DDEP_HIREDIS=SYSTEM \
 	-DDEP_NONSTDSPAN=BUNDLED \
 	-DDEP_TLEXPECTED=BUNDLED \
 	-DDEP_XXHASH=SYSTEM \
 	-DDEP_ZSTD=SYSTEM \
 	-DENABLE_DOCUMENTATION=OFF \
-	-DENABLE_TESTING=OFF
+	-DENABLE_TESTING=OFF \
+	-DHTTP_STORAGE_BACKEND=OFF \
+	-DREDIS_STORAGE_BACKEND=OFF
 
 # Patch host-ccache as follows:
 #  - Use BR_CACHE_DIR instead of CCACHE_DIR, because CCACHE_DIR
@@ -50,6 +50,8 @@ define HOST_CCACHE_PATCH_CONFIGURATION
 	sed -i 's,"/.config/ccache","/$(HOST_CCACHE_DEFAULT_CCACHE_DIR)",' $(@D)/src/ccache/config.cpp
 	sed -i 's,getenv("XDG_CACHE_HOME"),nullptr,' $(@D)/src/ccache/config.cpp
 	sed -i 's,getenv("XDG_CONFIG_HOME"),nullptr,' $(@D)/src/ccache/config.cpp
+	grep -q 'getenv("BR_CACHE_DIR")' $(@D)/src/ccache/config.cpp
+	! grep -qE 'getenv\("(CCACHE_DIR|XDG_CACHE_HOME|XDG_CONFIG_HOME)"\)' $(@D)/src/ccache/config.cpp
 endef
 
 HOST_CCACHE_POST_PATCH_HOOKS += HOST_CCACHE_PATCH_CONFIGURATION
