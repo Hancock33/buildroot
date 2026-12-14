@@ -57,7 +57,18 @@ ifeq ($(BR2_GCC_VERSION_POWERPC_SPE),)
 # libiberty's Makefile always descends into its testsuite dir, so only
 # drop the big ones.
 HOST_GCC_EXCLUDES += \
-	gcc/testsuite/* \
+	gcc/testsuite/gcc.dg/* \
+	gcc/testsuite/g++.dg/* \
+	gcc/testsuite/gcc.target/* \
+	gcc/testsuite/gcc.c-torture/* \
+	gcc/testsuite/c-c++-common/* \
+	gcc/testsuite/gfortran.dg/* \
+	gcc/testsuite/gdc.test/* \
+	gcc/testsuite/gnat.dg/* \
+	gcc/testsuite/go.test/* \
+	gcc/testsuite/rust/* \
+	gcc/testsuite/gm2/* \
+	gcc/testsuite/jit.dg/* \
 	libstdc++-v3/testsuite/* \
 	libgomp/testsuite/* \
 	libatomic/testsuite/* \
