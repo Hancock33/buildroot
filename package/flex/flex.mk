@@ -28,7 +28,13 @@ FLEX_CONF_ENV = ac_cv_path_M4=/usr/bin/m4 \
 # Don't enable the doc, it's not needed on the target and requires
 # special tools (help2man) to build.
 FLEX_CONF_OPTS += --disable-program --disable-doc
-HOST_FLEX_CONF_OPTS = --disable-doc
+HOST_FLEX_CONF_OPTS = --disable-doc --disable-nls
+
+# host flex is only a build tool: skip the po/ subdir
+define HOST_FLEX_DROP_PO
+	$(SED) 's/^\(SUBDIRS.*\) po\b/\1/' $(@D)/Makefile.am
+endef
+HOST_FLEX_POST_PATCH_HOOKS += HOST_FLEX_DROP_PO
 
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
