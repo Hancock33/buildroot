@@ -24,6 +24,7 @@ HOST_GCC_FINAL_DL_SUBDIR = gcc
 
 HOST_GCC_FINAL_DEPENDENCIES = \
 	$(HOST_GCC_COMMON_DEPENDENCIES) \
+	host-zlib \
 	libxcrypt \
 	$(BR_LIBC)
 
@@ -75,7 +76,11 @@ GCC_FINAL_CROSS_LANGUAGES = $(subst $(space),$(comma),$(GCC_FINAL_CROSS_LANGUAGE
 HOST_GCC_FINAL_CONF_OPTS = \
 	$(HOST_GCC_COMMON_CONF_OPTS) \
 	--enable-languages=$(GCC_FINAL_CROSS_LANGUAGES) \
-	--with-build-time-tools=$(HOST_DIR)/$(GNU_TARGET_NAME)/bin
+	--with-build-time-tools=$(HOST_DIR)/$(GNU_TARGET_NAME)/bin \
+	--with-system-zlib \
+	--disable-libstdcxx-pch \
+	--disable-libcc1 \
+	--disable-libvtv
 
 # The kernel wants to use the -m4-nofpu option to make sure that it
 # doesn't use floating point operations.
