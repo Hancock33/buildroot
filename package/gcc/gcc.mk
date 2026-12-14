@@ -49,6 +49,14 @@ endef
 HOST_GCC_EXCLUDES = \
 	libjava/* libgo/*
 
+# The testsuites are never used and account for a large share of the
+# files in the tarball: skip them to speed up extraction. gcc 8.4.0
+# carries a patch that modifies existing testsuite files, so keep them
+# there.
+ifeq ($(BR2_GCC_VERSION_POWERPC_SPE),)
+HOST_GCC_EXCLUDES += */testsuite/*
+endif
+
 #
 # Create 'build' directory and configure symlink
 #
