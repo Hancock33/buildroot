@@ -68,17 +68,7 @@ HOST_GCC_EXCLUDES += \
 	gcc/testsuite/go.test/* \
 	gcc/testsuite/rust/* \
 	gcc/testsuite/gm2/* \
-	gcc/testsuite/jit.dg/* \
-	libstdc++-v3/testsuite/* \
-	libgomp/testsuite/* \
-	libatomic/testsuite/* \
-	libitm/testsuite/* \
-	libphobos/testsuite/* \
-	libgm2/testsuite/* \
-	libgfortran/testsuite/* \
-	libsanitizer/testsuite/* \
-	libffi/testsuite/* \
-	libcc1/testsuite/*
+	gcc/testsuite/jit.dg/*
 endif
 
 #
