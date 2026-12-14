@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2024-February/003448.html
-sha256  31a2bbee1e09ccba01de92897b8f540b545de812f318d31de07bd3a5a75ee25e  xkbutils-1.0.6.tar.xz
-sha512  78fb7ab4ef6642040992529444944080aca7a2ec4118f9a64c45dacc37e4041181df7bcd1f4270e11b9fbc8bd60a131b4702d2aa95741d89c54582ff8a8f896e  xkbutils-1.0.6.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-July/003711.html
+sha256  5f37be0ee31ada114415780c562638a1b4f03b385e56449927bf0d5665787a26  xkbutils-1.0.7.tar.xz
+sha512  cc5767fa089b53cfcf43d559b946be9ec338f6bc8610594e1b0e212373d84cfd1382f4bd67071a9167ad3fcee4171bf5dcd62d714a448591628614118b84dd31  xkbutils-1.0.7.tar.xz
 # Locally computed
-sha256  4e86cc10a286bd6ce91c37143c399b1426058f5a13252a3d4677d58c990cd6df  COPYING
+sha256  6b2d38c250a9bd824f11bde3699f1bfa6eec47c6e74359982b001ede9984f375  COPYING

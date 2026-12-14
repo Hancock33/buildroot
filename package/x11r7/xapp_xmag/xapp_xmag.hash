@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2024-October/003536.html
-sha256  326d3c583d795bb53ac609d144e7f7fb1499baba7eaec14b8e6cd232ea069532  xmag-1.0.8.tar.xz
-sha512  d4dbf6bf60a5a3ac88309cdc8f07284a20bd3b044795cd54e002ee5956fa317a09e5f21a9469a6fd9a786f109d8592d8b8e5128ac86850391a6445ccc1f7a11c  xmag-1.0.8.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-November/003764.html
+sha256  87d82c0c08c04ef1a9988705a3506295650777b26deae97ada96a1720982c024  xmag-1.0.9.tar.xz
+sha512  778109a2b146a94ab1908cbb12c36a8eeb561128587bb3bc05396d2906d53a1b3e0886b42eef103c45089d43882792839d830ecdb0747edfcf06fd2948aed539  xmag-1.0.9.tar.xz
 # Locally computed
 sha256  ef8744e617719339c4934579f8558ee4a5aec4396bebd6af02562b63a7c16d27  COPYING

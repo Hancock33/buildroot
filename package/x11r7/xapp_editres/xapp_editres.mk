@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XAPP_EDITRES_VERSION = 1.0.9
+XAPP_EDITRES_VERSION = 1.1.1
 XAPP_EDITRES_SOURCE = editres-$(XAPP_EDITRES_VERSION).tar.xz
 XAPP_EDITRES_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_EDITRES_LICENSE = MIT

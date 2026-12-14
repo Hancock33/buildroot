@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XAPP_XLSCLIENTS_VERSION = 1.1.5
+XAPP_XLSCLIENTS_VERSION = 1.1.6
 XAPP_XLSCLIENTS_SOURCE = xlsclients-$(XAPP_XLSCLIENTS_VERSION).tar.xz
 XAPP_XLSCLIENTS_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XLSCLIENTS_LICENSE = MIT

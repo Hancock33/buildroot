@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XAPP_XLOAD_VERSION = 1.2.0
+XAPP_XLOAD_VERSION = 1.2.2
 XAPP_XLOAD_SOURCE = xload-$(XAPP_XLOAD_VERSION).tar.xz
 XAPP_XLOAD_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XLOAD_LICENSE = MIT

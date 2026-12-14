@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2024-March/003484.html
-sha256  b00d488b29cd007fadf9a4e44193cbdd72b48c94080be5ebc02565f21f9a2a71  xedit-1.2.4.tar.xz
-sha512  30819ec491f9a02db95c20eb8653389b29bf4a4a5c54701d156db67fcb8fade5276dcb3a656dca245c958d75d0ee6fe50ab207e040ce0065d9d9a1bd58d5b24c  xedit-1.2.4.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-June/003708.html
+sha256  733460cbf20a9d88e2a482ff1b288f51a97150cff807c7ffb98d2430546c8867  xedit-1.2.5.tar.xz
+sha512  577d38781a8373e0db415d2b51e7e3158fdbcd720ee3fab3f157004132d6e4644928b922d91c42f46e389f7d7b6a7254f341f1031ec378bbe4640e54e2299d98  xedit-1.2.5.tar.xz
 # Locally computed
 sha256  6d3e4092277ea08fc6b3180dba061120ea53ee965afb84fce16f8ab3d35bb47a  COPYING

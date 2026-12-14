@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2022-November/003258.html
-sha256  f4bfa15f56c066d326a5d5b292646708f25b9247506840b9047cd2687dcc71b7  xlsatoms-1.1.4.tar.xz
-sha512  82f0d1e17850770537eac82947eff4514639f8122bd864e02685ede49db110a4c90c7782702ffb677a2b581f3eacd10dba80e63e29e7a1ed1c9255ee163fe0c4  xlsatoms-1.1.4.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-July/003712.html
+sha256  9ac9400328fbeffe15c9d94a90dedb90d09dcaa9d51482efabc55b33a736e317  xlsatoms-1.1.5.tar.xz
+sha512  a3e91814d6484f7bd6bb55d49ab898e685beb0bb5c86209cfc3e2f3b9aa85c81e09322f25b315bb0afe2ce86b8344adb81c47ed38730a1d4ffa15ce07c230631  xlsatoms-1.1.5.tar.xz
 # Locally computed
-sha256  f0a362fc1b8e788845b1c0ad7ba9ade58fdfb73da750c3b9780db5d70b947657  COPYING
+sha256  9f0437de847b1feedb162a6ded72f1f97acfacce28f7a7f028aef053a7ef7440  COPYING

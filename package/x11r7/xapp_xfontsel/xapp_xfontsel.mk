@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XAPP_XFONTSEL_VERSION = 1.1.1
+XAPP_XFONTSEL_VERSION = 1.1.2
 XAPP_XFONTSEL_SOURCE = xfontsel-$(XAPP_XFONTSEL_VERSION).tar.xz
 XAPP_XFONTSEL_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XFONTSEL_LICENSE = MIT

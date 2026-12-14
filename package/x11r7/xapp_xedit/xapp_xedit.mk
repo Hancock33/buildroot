@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XAPP_XEDIT_VERSION = 1.2.4
+XAPP_XEDIT_VERSION = 1.2.5
 XAPP_XEDIT_SOURCE = xedit-$(XAPP_XEDIT_VERSION).tar.xz
 XAPP_XEDIT_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_XEDIT_LICENSE = MIT

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XAPP_ICO_VERSION = 1.0.6
+XAPP_ICO_VERSION = 1.0.7
 XAPP_ICO_SOURCE = ico-$(XAPP_ICO_VERSION).tar.xz
 XAPP_ICO_SITE = https://xorg.freedesktop.org/archive/individual/app
 XAPP_ICO_LICENSE = MIT

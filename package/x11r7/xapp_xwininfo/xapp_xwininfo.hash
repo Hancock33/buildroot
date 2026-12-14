@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2023-April/003379.html
-sha256  3518897c17448df9ba99ad6d9bb1ca0f17bc0ed7c0fd61281b34ceed29a9253f  xwininfo-1.1.6.tar.xz
-sha512  c6df4ed3dcf97772450612f2786ecab8313a43bb78e0b8020cc9ec228b3f466f55090313ad02c8159a73a6892d117322ad85e28d9d76e38bb84c9750712c20bc  xwininfo-1.1.6.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-July/003729.html
+sha256  bee14d594cc86cc59aae1015c1b452a71bf60c304131e2716ca1cf0df733b4ac  xwininfo-1.1.7.tar.xz
+sha512  116e53bdd5c40b6162e98057fc1c7981a4c4fb894adeb31197984d5408489195f9eb621635036e17194f4e50c7eed9e3624d044cab14b975988200f6883b9a66  xwininfo-1.1.7.tar.xz
 # Locally computed
 sha256  1be1f0763a5efd08e48089c52728a822bf769b690a2fd82fbab456cfffee822f  COPYING
