@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2022-October/003217.html
-sha256  56f077580ab8f02e2f40358c5c46b0ae3e1828fc77744526b24adf1ceea339b8  xf86-input-vmmouse-13.2.0.tar.xz
-sha512  26a01347a679db058abdc7cbd9a363bb4fccd1a727dc18e279d15b8a0dce71f67af5ff54df28b908391da8d2fc311d8c1813f26dcded4e9a2668db7b55ca5687  xf86-input-vmmouse-13.2.0.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-December/003772.html
+sha256  f9f6a425c7c29d085a4cd50c3b0700b1558cdd382b9602e2072735ea069916a5  xf86-input-vmmouse-13.2.1.tar.xz
+sha512  7419d2682ff70d75ea5f4009fa319533143d03460e717ed3be7aa2932f6d4267e696c3d40c8599da00385ebe70d12bb70238a42e2d85a997397e84c37b193989  xf86-input-vmmouse-13.2.1.tar.xz
 # Locally calculated
-sha256  804737a1582428fdde4e2bfd1e9f3ca07971fc3bdce20ba2d06cc2bba6c84a9e  COPYING
+sha256  1f23fec09f9118f80394f19efa97a603bce3af5b668103138b30a7bbdcc6ba55  COPYING
