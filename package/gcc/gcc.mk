@@ -54,7 +54,20 @@ HOST_GCC_EXCLUDES = \
 # carries a patch that modifies existing testsuite files, so keep them
 # there.
 ifeq ($(BR2_GCC_VERSION_POWERPC_SPE),)
-HOST_GCC_EXCLUDES += */testsuite/*
+# libiberty's Makefile always descends into its testsuite dir, so only
+# drop the big ones.
+HOST_GCC_EXCLUDES += \
+	gcc/testsuite/* \
+	libstdc++-v3/testsuite/* \
+	libgomp/testsuite/* \
+	libatomic/testsuite/* \
+	libitm/testsuite/* \
+	libphobos/testsuite/* \
+	libgm2/testsuite/* \
+	libgfortran/testsuite/* \
+	libsanitizer/testsuite/* \
+	libffi/testsuite/* \
+	libcc1/testsuite/*
 endif
 
 #
