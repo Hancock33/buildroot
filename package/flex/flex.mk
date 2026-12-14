@@ -32,7 +32,7 @@ HOST_FLEX_CONF_OPTS = --disable-doc --disable-nls
 
 # host flex is only a build tool: skip the po/ subdir
 define HOST_FLEX_DROP_PO
-	$(SED) 's/^\(SUBDIRS.*\) po\b/\1/' $(@D)/Makefile.am
+	$(SED) '/^SUBDIRS/,/[^\\]$$/ s/\bpo\b//' $(@D)/Makefile.am
 endef
 HOST_FLEX_POST_PATCH_HOOKS += HOST_FLEX_DROP_PO
 
