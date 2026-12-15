@@ -1,4 +1,4 @@
-# From https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.1.sha256sum
-sha256  5013dcef9136f6f861e6529fca578af50c1f52a39219027fb5aff652d1371a04  libsoup-3.8.1.tar.xz
+# From https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.sha256sum
+sha256  9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570  libsoup-3.8.2.tar.xz
 # Locally calculated
 sha256  b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c  COPYING
