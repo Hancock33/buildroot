@@ -16,7 +16,7 @@ BINUTILS_SOURCE ?= binutils-$(BINUTILS_VERSION).tar.xz
 
 ifeq ($(BR2_BINUTILS_VERSION_GIT),y)
     # git describe --abbrev=40 origin/binutils-2_47-branch | cut -d '-' -f 2-
-    BINUTILS_VERSION = 2_47-124-g29b716ffc24ac194fa47fb4d42b6b72af55efa29
+    BINUTILS_VERSION = 2_47-155-gaa16e44147a120784b660b9654c68e990ebd22e5
     BINUTILS_SITE = https://github.com/RTEMS/sourceware-mirror-binutils-gdb.git
     BINUTILS_SITE_METHOD = git
     BINUTILS_SOURCE = binutils-$(BINUTILS_VERSION).tar.gz

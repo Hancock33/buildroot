@@ -3,8 +3,8 @@
 # spirv-tools
 #
 ################################################################################
-# Version: Commits on Dec 03, 2026
-SPIRV_TOOLS_VERSION = 4032a7e10e840871c64604f0cf81f499ea248ce1
+# Version: Commits on Dec 15, 2026
+SPIRV_TOOLS_VERSION = 45f2b8cea92c76604e009a74691aba16ba9035f2
 SPIRV_TOOLS_SITE = $(call github,KhronosGroup,SPIRV-Tools,$(SPIRV_TOOLS_VERSION))
 SPIRV_TOOLS_LICENSE = Apache-2.0
 SPIRV_TOOLS_LICENSE_FILES = LICENSE

@@ -4,7 +4,7 @@
 #
 ################################################################################
 # git describe --tags --abbrev=40 origin/release-2.32.x | cut -d '-' -f 2-
-SDL2_VERSION = 2.32.0-273-g0000a4b07a9cf42ec8327bc2a5e466253a432b49
+SDL2_VERSION = 2.32.0-274-g05178c0fe9def01bf7bf3a567d455eecb9b2333d
 SDL2_SITE = $(call github,libsdl-org,SDL,$(SDL2_VERSION))
 SDL2_LICENSE = Zlib
 SDL2_LICENSE_FILES = LICENSE.txt

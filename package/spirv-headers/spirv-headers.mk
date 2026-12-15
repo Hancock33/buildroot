@@ -3,8 +3,8 @@
 # spirv-headers
 #
 ################################################################################
-# Version: Commits on Dec 04, 2026
-SPIRV_HEADERS_VERSION = fb7d5ab23313c09950e95d55d88366a2ce6f40c6
+# Version: Commits on Dec 09, 2026
+SPIRV_HEADERS_VERSION = 7944ae8122329d77f6618b5984bd95335828eb1a
 SPIRV_HEADERS_SITE = $(call github,KhronosGroup,SPIRV-Headers,$(SPIRV_HEADERS_VERSION))
 SPIRV_HEADERS_LICENSE = MIT
 SPIRV_HEADERS_LICENSE_FILES = LICENSE
