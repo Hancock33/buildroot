@@ -40,7 +40,7 @@ index bf26f77..cc8312d 100644
  lint:
  	shellcheck -f gcc tests/*.sh src/*.sh *.sh
 diff --git a/configure.ac b/configure.ac
-index 720371b..0b8f45b 100644
+index 1928e18..72d2832 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -112,6 +112,12 @@ AC_ARG_ENABLE([libfl],
