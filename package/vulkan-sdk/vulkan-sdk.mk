@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: Commits on Dec 04, 2026
-VULKAN_SDK_VERSION = 14a0f437cd0991f7615044b0664d2fc297e95363
+VULKAN_SDK_VERSION = vulkan-sdk-1.4.370.0
 VULKAN_SDK_SITE = $(call github,zeux,volk,$(VULKAN_SDK_VERSION))
 VULKAN_SDK_LICENSE = MIT
 VULKAN_SDK_LICENSE_FILES = LICENSE.md
