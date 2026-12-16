@@ -1,5 +1,5 @@
-# From https://lists.x.org/archives/xorg-announce/2026-November/003762.html
-sha256  4057e542874377bbd7a070321522152827102783782b5b2100a11c42e83ad09c  xwayland-26.0.99.904.tar.xz
-sha512  afd773f19e47791842219776108db3a2d0e2968dfc1bfa4195af1e64fffef27b967d942bd9e92f1731846cce0c30c1e9d93679ee6cf6b822c8cf08229d895e8b  xwayland-26.0.99.904.tar.xz
+# From https://lists.x.org/archives/xorg-announce/2026-December/003774.html
+sha256  3ae08c201dd7fcdb6bb4f34a9dda502431b3b4159fa5f7ddc5dd78af43445850  xwayland-26.1.0.tar.xz
+sha512  fe3a3caedf82d2f7e7f7dc307ea7bb772021f3db5e3d42877839b24c36af4e566bbc79a6aa43c8ec4a01feb2ce29c469f9343beb969a9df4006e22aa3de538f8  xwayland-26.1.0.tar.xz
 # Locally calculated
 sha256  d01f1382433426aff5b9fe31bd1aee50aee1011423d2a2f0ae660a0230bb4473  COPYING
