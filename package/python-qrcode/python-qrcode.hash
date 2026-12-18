@@ -1,5 +1,5 @@
 # md5, sha256 from https://pypi.org/pypi/qrcode/json
-md5  9aa130f70d6c7f9bcb9f2442b0814c49  qrcode-8.3.tar.gz
-sha256  9af5188109df722bd6b629bc66753d863f4c14023f4bf6086720b4e0d0a15155  qrcode-8.3.tar.gz
+md5  37f7a94bf821dc1ccd2ff76aab886e1b  qrcode-8.3.1.tar.gz
+sha256  1cfeaea9b4412af65ed8a9975473e892d00e6e2fee81fa1ba2d4c6e75a103760  qrcode-8.3.1.tar.gz
 # Locally computed sha256 checksums
 sha256  40dfb903c94ee3f789500131311186548ecba5cefd3557623d7700e2522ab994  LICENSE
