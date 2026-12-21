@@ -1,0 +1,28 @@
+From: Hancock33 <63157658+Hancock33@users.noreply.github.com>
+Subject: [PATCH] build: add CMakeLists.txt
+
+Upstream (jech/dht) rejected CMake support; transmission carries this
+CMakeLists.txt in its post-0.27-transmission branch, which is not yet
+rebased onto dht-0.28.
+
+Upstream: https://github.com/transmission/dht/blob/post-0.27-transmission/CMakeLists.txt
+Signed-off-by: Hancock33 <63157658+Hancock33@users.noreply.github.com>
+---
+ CMakeLists.txt | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+ create mode 100644 CMakeLists.txt
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+new file mode 100644
+--- /dev/null
++++ b/CMakeLists.txt
+@@ -0,0 +1,9 @@
++cmake_minimum_required(VERSION 3.10)
++project(dht C)
++
++add_library(${PROJECT_NAME} STATIC
++    dht.c
++)
++
++install(TARGETS ${PROJECT_NAME} DESTINATION lib)
++install(FILES dht.h DESTINATION include/dht)
