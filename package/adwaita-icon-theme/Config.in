@@ -1,8 +1,11 @@
 config BR2_PACKAGE_ADWAITA_ICON_THEME
 	bool "adwaita icon theme"
 	depends on BR2_PACKAGE_LIBGTK3
-	# host-libgtk3 -> host-librsvg -> host-pango -> host-harfbuzz
 	depends on BR2_HOST_GCC_AT_LEAST_4_9
+	# batocera - icons are SVG only, need the gdk-pixbuf SVG loader
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS # librsvg
+	select BR2_PACKAGE_LIBRSVG
+	select BR2_PACKAGE_HICOLOR_ICON_THEME
 	help
 	  Adwaita icon theme
 
