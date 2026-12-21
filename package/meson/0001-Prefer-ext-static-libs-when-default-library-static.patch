@@ -27,22 +27,22 @@ Signed-off-by: Peter Seiderer <ps.report@gmx.net>
 [Bernd: rebased for 1.10.0]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
 ---
- mesonbuild/compilers/mixins/clike.py | 3 +++
- 1 file changed, 3 insertions(+)
+ mesonbuild/compilers/mixins/clike.py | 4 ++++
+ 1 file changed, 4 insertions(+)
 
 diff --git a/mesonbuild/compilers/mixins/clike.py b/mesonbuild/compilers/mixins/clike.py
-index 09ad837b1..b7f6b9f22 100644
+index 1116a35..361b41d 100644
 --- a/mesonbuild/compilers/mixins/clike.py
 +++ b/mesonbuild/compilers/mixins/clike.py
-@@ -27,6 +27,7 @@
+@@ -26,6 +26,7 @@ from ... import mesonlib
  from ... import mlog
  from ...linkers.linkers import GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker
- from ...mesonlib import LibType
+ from ...mesonlib import as_posix, LibType
 +from ...options import OptionKey
  from .. import compilers
  from ..compilers import CompileCheckMode
  from .visualstudio import VisualStudioLikeCompiler
-@@ -1045,6 +1046,9 @@ class CLikeCompiler(Compiler):
+@@ -1037,6 +1038,9 @@ class CLikeCompiler(Compiler):
              # TI C28x compilers can use both extensions for static or dynamic libs.
              stlibext = ['a', 'lib']
              shlibext = ['dll', 'so']
@@ -54,4 +54,3 @@ index 09ad837b1..b7f6b9f22 100644
              shlibext = ['_dll.lib', '_dll.a', 'lib', 'a', 'dll']
 -- 
 2.25.1
-
