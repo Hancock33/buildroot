@@ -1,3 +1,130 @@
+#!/usr/bin/env python3
+"""List the packages that have a newer upstream version, as CSV.
+
+Uses pkg-stats' own code (package list, versions from "make printvars",
+latest versions from release-monitoring.org) but, unlike "pkg-stats -N",
+keeps a package only when the upstream version is really newer: 4.3 -> 4.2,
+2.37 -> 2_37 or v3.0.0 -> 0.2.3 are dropped, as are current versions without
+a number (custom, git sha) unless --all is given.
+
+One line per package:
+    <path>,<current>,<latest>,<git commit command>,  <editor command>
+
+By default only the packages enabled in the current configuration (.config,
+via "make show-info") are checked.
+
+Usage (from the top of the buildroot tree, like pkg-stats):
+    support/scripts/pkg-updates -o pkg-stats.csv         # packages of the current .config
+    support/scripts/pkg-updates -p ncurses,protobuf      # only these
+    support/scripts/pkg-updates -A                       # every package in the tree
+    support/scripts/pkg-updates -O ../output/bcm2712     # packages of that build (O= dir)
+"""
+import argparse
+import asyncio
+import importlib.machinery
+import importlib.util
+import ntpath
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_loader = importlib.machinery.SourceFileLoader("pkg_stats", os.path.join(HERE, "pkg-stats"))
+_spec = importlib.util.spec_from_loader("pkg_stats", _loader)
+ps = importlib.util.module_from_spec(_spec)
+_loader.exec_module(ps)
+
+DEFAULT_WIN_ROOT = r"Y:\batocera.se\buildroot"
+DEFAULT_EDITOR = r"C:\Program Files\Notepad++\Notepad++.exe"
+DEFAULT_BRANCH = "br-external"
+
+
+def vkey(v):
+    """Numbers of a version: vulkan-sdk-1.4.370.0 -> (1, 4, 370, 0), 6.6-20261219 -> (6, 6, 20261219)."""
+    return tuple(int(n) for n in re.findall(r"\d+", v or ""))
+
+
+def is_newer(current, latest):
+    cur, new = vkey(current), vkey(latest)
+    if not cur or not new:
+        return False
+    return new > cur
+
+
+def needs_update(pkg, show_all):
+    lv = pkg.latest_version
+    if lv["status"] in (ps.RM_API_STATUS_ERROR, ps.RM_API_STATUS_NOT_FOUND) or not lv["version"]:
+        return False
+    if lv["version"] == pkg.current_version:
+        return False
+    if show_all:
+        return True
+    return is_newer(pkg.current_version, lv["version"])
+
+
+def csv_line(pkg, args):
+    latest = pkg.latest_version["version"]
+    win_dir = ntpath.join(args.win_root, *pkg.pkg_path.split("/"))
+    mk = ntpath.join(win_dir, f"{pkg.name}.mk")
+    hsh = ntpath.join(win_dir, f"{pkg.name}.hash")
+    git = (f'git add . && git commit -m "update {pkg.name} version {latest}" '
+           f"&& git push origin HEAD:{args.branch}")
+    edit = f'"{args.editor}" {mk} {hsh}'
+    return f"{pkg.path},{pkg.current_version},{latest},{git},  {edit}"
+
+
+def parse_args():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sel = ap.add_mutually_exclusive_group()
+    sel.add_argument("-A", "--all-packages", action="store_true",
+                     help="every package in the tree (default: only those enabled in .config)")
+    sel.add_argument("-p", dest="packages", help="only these packages (comma separated)")
+    ap.add_argument("-O", "--output-dir", type=os.path.abspath,
+                    help="build output directory (O=) whose .config to use, e.g. ../output/x86_64")
+    ap.add_argument("-o", "--output", help="CSV file to write (default: stdout)")
+    ap.add_argument("--all", action="store_true",
+                    help="list every version mismatch, even downgrades and non-numeric versions")
+    ap.add_argument("--win-root", default=DEFAULT_WIN_ROOT, help=f"tree path for the editor command ({DEFAULT_WIN_ROOT})")
+    ap.add_argument("--editor", default=DEFAULT_EDITOR, help="editor for the editor command")
+    ap.add_argument("--branch", default=DEFAULT_BRANCH, help=f"branch for the git push command ({DEFAULT_BRANCH})")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    return ap.parse_args()
+
+
+def main():
+    args = parse_args()
+    show_info_js = None
+    if args.output_dir:
+        ps.set_output_dir(args.output_dir)
+    if args.packages:
+        package_list = args.packages.split(",")
+    elif args.all_packages:
+        package_list = None
+    else:
+        if not args.output_dir and not os.path.exists(".config"):
+            sys.exit("no .config here: use -O <output dir>, or -A / -p")
+        print("Getting packages of the current configuration ...", file=sys.stderr)
+        show_info_js = ps.get_show_info_js()
+        package_list = {v["name"] for v in show_info_js.values() if "name" in v}
+
+    log = sys.stderr
+    print("Build package list ...", file=log)
+    packages = ps.get_pkglist(ps.get_trees(), None, package_list)
+    print("Getting package make info ...", file=log)
+    ps.package_init_make_info()
+    for pkg in packages:
+        pkg.set_infra(show_info_js)
+        pkg.set_current_version()
+    # same filter as pkg-stats' calculate_stats/HTML: only real packages with a version
+    packages = [p for p in packages if p.current_version and p.has_valid_infra]
+    print(f"Getting latest versions of {len(packages)} packages ...", file=log)
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    loop.run_until_complete(ps.check_package_latest_version(packages, verbose=args.verbose))
+
+    updates = sorted((p for p in packages if needs_update(p, args.all)), key=lambda p: p.path)
+    lines = ["Package,Current version,Latest version"] + [csv_line(p, args) for p in updates]
+    text = "\n".join(lines) + "\n"
     if args.output:
         with open(args.output, "w", newline="\n") as f:
             f.write(text)
