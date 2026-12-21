@@ -3,8 +3,8 @@
 # rtl8189es
 #
 ################################################################################
-# Version: Commits on Sept 11, 2026
-RTL8189ES_VERSION = f4712611578312fcd67795a0d43d78eb70378238
+# Version: Commits on Dec 10, 2026
+RTL8189ES_VERSION = d4303dc9e9c7a61bf96dd3183645f365aedc8f0c
 RTL8189ES_SITE = $(call github,jwrdegoede,rtl8189ES_linux,$(RTL8189ES_VERSION))
 RTL8189ES_LICENSE = GPL-2.0
 
