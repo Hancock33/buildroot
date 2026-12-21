@@ -31,25 +31,24 @@ Signed-off-by: Fabrice Fontaine <fontaine.fabrice@gmail.com>
 [Upstream status: Rejected:
  https://github.com/google/flatbuffers/pull/6773]
 Signed-off-by: Bernd Kuhls <bernd@kuhls.net>
-(rebased and added fix for uClibc-build, rebased again for 25.12.19)
+(rebased and added fix for uClibc-build, rebased again for 25.12.19; upstream now handles musl,
+ only the uClibc part remains, refreshed for 26.12.11)
 ---
  include/flatbuffers/base.h | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/include/flatbuffers/base.h b/include/flatbuffers/base.h
-index 1d2ab585..a3218029 100644
+index e043550..2ce9caa 100644
 --- a/include/flatbuffers/base.h
 +++ b/include/flatbuffers/base.h
-@@ -270,7 +270,8 @@ namespace flatbuffers {
-   // strtoull_l} on platforms that support them.
+@@ -271,7 +271,7 @@ namespace flatbuffers {
    #if (defined(_MSC_VER) && _MSC_VER >= 1800) || \
        (defined(__ANDROID__) && defined(__ANDROID_API__) && __ANDROID_API__>= 26) || \
--      (defined(_XOPEN_VERSION) && (_XOPEN_VERSION >= 700)) && \
-+      (defined(_XOPEN_VERSION) && (_XOPEN_VERSION >= 700) && \
-+        defined(__GLIBC__) && !defined(__UCLIBC__)) && \
-       !defined(__Fuchsia__)
+       (defined(_XOPEN_VERSION) && (_XOPEN_VERSION >= 700)) && \
+-      !defined(__Fuchsia__) && (!defined(__linux__) || defined(__GLIBC__))
++      !defined(__Fuchsia__) && (!defined(__linux__) || (defined(__GLIBC__) && !defined(__UCLIBC__)))
      #define FLATBUFFERS_LOCALE_INDEPENDENT 1
    #else
+     #define FLATBUFFERS_LOCALE_INDEPENDENT 0
 -- 
 2.30.2
-
