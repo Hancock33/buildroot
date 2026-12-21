@@ -44,6 +44,18 @@ RM_API_STATUS_NOT_FOUND = 4
 
 HTTP_HEADERS = {'User-Agent': 'buildroot.org pkg-stats'}
 
+# Extra arguments for every "make" call: set by -O to point at a build's
+# output directory (make -C <buildroot> O=<dir>), so its .config is used.
+MAKE_ARGS = []
+
+
+def set_output_dir(output_dir):
+    """Run every make against the build in output_dir (its .config and BR2_EXTERNAL)."""
+    if not os.path.isfile(os.path.join(output_dir, ".config")):
+        sys.exit(f"no .config in {output_dir}: configure that build first")
+    MAKE_ARGS[:] = ["-C", brpath, f"O={output_dir}"]
+
+
 LATEST_SORT_GOOD = 3
 LATEST_SORT_ERROR = 2
 LATEST_SORT_UNKNOWN = 1
@@ -83,7 +95,7 @@ Br2Tree = namedtuple("Br2Tree", ["name", "path"])
 
 
 def get_trees():
-    raw_variables = subprocess.check_output(["make", "--no-print-directory", "-s",
+    raw_variables = subprocess.check_output(["make", *MAKE_ARGS, "--no-print-directory", "-s",
                                              "BR2_HAVE_DOT_CONFIG=y", "printvars",
                                              "VARS=BR2_EXTERNAL_NAMES BR2_EXTERNAL_%_PATH"])
     variables = dict(line.split("=") for line in raw_variables.decode().split("\n") if line)
@@ -420,13 +432,13 @@ def get_pkglist(trees, npackages, package_list):
 
 
 def get_show_info_js():
-    cmd = ["make", "--no-print-directory", "show-info"]
+    cmd = ["make", *MAKE_ARGS, "--no-print-directory", "show-info"]
     return json.loads(subprocess.check_output(cmd))
 
 
 def package_init_make_info():
     # Fetch all variables at once
-    variables = subprocess.check_output(["make", "--no-print-directory", "-s",
+    variables = subprocess.check_output(["make", *MAKE_ARGS, "--no-print-directory", "-s",
                                          "BR2_HAVE_DOT_CONFIG=y", "printvars",
                                          "VARS=%_LICENSE %_LICENSE_FILES %_VERSION %_IGNORE_CVES %_CPE_ID"])
     variable_list = variables.decode().splitlines()
@@ -1329,6 +1341,9 @@ def parse_args():
     packages = parser.add_mutually_exclusive_group()
     packages.add_argument('-c', dest='configpackages', action='store_true',
                           help='Apply to packages enabled in current configuration')
+    parser.add_argument('-O', '--output-dir', dest='output_dir', type=resolvepath,
+                        help='Build output directory (O=) whose configuration to use; implies -c '
+                             'unless -n or -p is given')
     packages.add_argument('-n', dest='npackages', type=int, action='store',
                           help='Number of packages')
     packages.add_argument('-p', dest='packages', action='store',
@@ -1343,6 +1358,8 @@ def parse_args():
     parser.add_argument('-N', '--needs-update', dest='needs_update', action='store_true',
                         help='Only include packages with newer versions available')
     args = parser.parse_args()
+    if args.output_dir and not (args.npackages or args.packages):
+        args.configpackages = True
     if not args.html and not args.json:
         parser.error('at least one of --html or --json (or both) is required')
     return args
@@ -1363,6 +1380,9 @@ def main():
 
     if args.nvd_path:
         import cve as cvecheck
+
+    if args.output_dir:
+        set_output_dir(args.output_dir)
 
     show_info_js = None
     if args.packages:
