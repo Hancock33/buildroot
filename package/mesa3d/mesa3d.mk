@@ -4,7 +4,7 @@
 #
 ################################################################################
 # git describe --abbrev=40 origin/staging/26.0 | cut -d '-' -f 2-
-MESA3D_VERSION = 26.3.2-311-gbf851cba7bccc4ecb6570b19eb5a57ba41405bb9
+MESA3D_VERSION = 26.3.3-1-gd49ebef13186ddc4a0219dd79fc4c70b56b01b85
 MESA3D_SITE = $(call gitlabfreedesktop,mesa,mesa,$(MESA3D_VERSION))
 MESA3D_LICENSE = MIT, SGI, Khronos
 MESA3D_LICENSE_FILES = \
