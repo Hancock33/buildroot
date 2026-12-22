@@ -1,4 +1,4 @@
-# From https://snapshot.debian.org/archive/debian/20260828T022426Z/pool/main/d/debianutils/debianutils_5.24.dsc
-sha256  bf79c301ad48e82ddb09d8c0770f6d44294ee9529ae5e54164072f7bf5c57016  debianutils_5.24.tar.xz
+# From https://snapshot.debian.org/archive/debian/20261221T203211Z/pool/main/d/debianutils/debianutils_5.25.dsc
+sha256  2cbabbf898d22f118ddd4afdb9b394d70ee66f3a1b2591cd7f127e4f12b0c167  debianutils_5.25.tar.xz
 # Locally calculated
-sha256  3c8b5112cb8f74ba959233291908d73f527afa6f1d96f93649aeb912b5884567  debian/copyright
+sha256  dab6f5ad9fab8970c8fc6178e0f295131d2dc013b32dbd66d5de8f1b826e52bc  debian/copyright

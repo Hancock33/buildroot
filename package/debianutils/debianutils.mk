@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-DEBIANUTILS_VERSION = 5.24
+DEBIANUTILS_VERSION = 5.25
 DEBIANUTILS_SOURCE = debianutils_$(DEBIANUTILS_VERSION).tar.xz
-DEBIANUTILS_SITE = https://snapshot.debian.org/archive/debian/20260828T022426Z/pool/main/d/debianutils
+DEBIANUTILS_SITE = https://snapshot.debian.org/archive/debian/20261221T203211Z/pool/main/d/debianutils
 DEBIANUTILS_AUTORECONF = YES
 DEBIANUTILS_CONF_OPTS = --exec-prefix=/
 DEBIANUTILS_LICENSE = GPL-2.0+, SMAIL (savelog)
