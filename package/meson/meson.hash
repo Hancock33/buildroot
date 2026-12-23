@@ -1,4 +1,4 @@
-# From https://github.com/mesonbuild/meson/releases/tag/1.13.0
-sha256  9c689a80a73bd51d98868f463f3554a64e4def838a609c2bfd223f048b0c2d02  meson-1.13.0.tar.gz
+# From https://github.com/mesonbuild/meson/releases/tag/1.13.1
+sha256  5d9174368bcbd90902a8283311ac28f8d8a4aca7e0a01a8da4d547917add3cf2  meson-1.13.1.tar.gz
 # Locally computed
 sha256  cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  COPYING
