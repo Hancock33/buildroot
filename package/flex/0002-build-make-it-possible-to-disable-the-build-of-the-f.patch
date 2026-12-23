@@ -43,7 +43,7 @@ diff --git a/configure.ac b/configure.ac
 index 1928e18..72d2832 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -112,6 +112,12 @@ AC_ARG_ENABLE([libfl],
+@@ -123,6 +123,12 @@ AC_ARG_ENABLE([libfl],
    [], [enable_libfl=yes])
  AM_CONDITIONAL([ENABLE_LIBFL], [test "x$enable_libfl" = xyes])
  
