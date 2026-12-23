@@ -1,6 +1,6 @@
-# From https://github.com/libarchive/libarchive/releases/tag/v3.8.11
+# From https://github.com/libarchive/libarchive/releases/tag/v3.8.12
 # After verifying the pgp signature from:
-# https://www.libarchive.de/downloads/libarchive-3.8.11.tar.xz.asc
-sha256  a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2  libarchive-3.8.11.tar.xz
+# https://www.libarchive.de/downloads/libarchive-3.8.12.tar.xz.asc
+sha256  eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950  libarchive-3.8.12.tar.xz
 # Locally computed:
 sha256  30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229  COPYING
