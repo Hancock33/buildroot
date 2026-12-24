@@ -37,8 +37,6 @@ COREUTILS_CONF_ENV = ac_cv_c_restrict=no \
 	ac_cv_have_decl_strnlen=yes \
 	ac_cv_lib_getloadavg_getloadavg=no \
 	ac_cv_lib_util_getloadavg=no \
-	ac_fsusage_space=yes \
-	ac_use_included_regex=no \
 	am_cv_func_working_getline=yes \
 	fu_cv_sys_stat_statfs2_bsize=yes \
 	gl_cv_func_getcwd_null=yes \
@@ -50,7 +48,6 @@ COREUTILS_CONF_ENV = ac_cv_c_restrict=no \
 	gl_cv_func_working_mkstemp=yes \
 	gl_cv_func_working_utimes=yes \
 	gl_cv_macro_MB_CUR_MAX_good=yes \
-	gl_cv_have_proc_uptime=yes \
 	PERL=missing \
 	MAKEINFO=true \
 	INSTALL_PROGRAM=$(INSTALL)
@@ -78,6 +75,13 @@ ifeq ($(BR2_PACKAGE_GETTEXT_PROVIDES_LIBINTL),y)
 COREUTILS_CONF_OPTS += --with-libintl-prefix=$(STAGING_DIR)/usr
 endif
 
+ifeq ($(BR2_PACKAGE_GMP),y)
+COREUTILS_DEPENDENCIES += gmp
+COREUTILS_CONF_OPTS += --with-libgmp
+else
+COREUTILS_CONF_OPTS += --without-libgmp
+endif
+
 ifeq ($(BR2_PACKAGE_LIBCAP),y)
 COREUTILS_DEPENDENCIES += libcap
 else
@@ -94,6 +98,13 @@ endif
 ifeq ($(BR2_PACKAGE_OPENSSL),y)
 COREUTILS_CONF_OPTS += --with-openssl=yes
 COREUTILS_DEPENDENCIES += openssl
+endif
+
+ifeq ($(BR2_PACKAGE_SMACK),y)
+COREUTILS_DEPENDENCIES += smack
+COREUTILS_CONF_OPTS += --with-libsmack
+else
+COREUTILS_CONF_OPTS += --without-libsmack
 endif
 
 ifeq ($(BR2_ROOTFS_MERGED_USR),)
@@ -155,7 +166,10 @@ HOST_COREUTILS_CONF_OPTS = \
 	--disable-rpath \
 	--disable-single-binary \
 	--disable-xattr \
-	--without-gmp \
+	--without-libgmp \
+	--without-libsmack \
+	--without-selinux \
+	--with-openssl=no \
 	--enable-install-program=ln,realpath \
 	--enable-no-install-program=date
 
