@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-COREUTILS_VERSION = 9.12
+COREUTILS_VERSION = 9.13
 COREUTILS_SITE = $(BR2_GNU_MIRROR)/coreutils
 COREUTILS_SOURCE = coreutils-$(COREUTILS_VERSION).tar.xz
 COREUTILS_LICENSE = GPL-3.0+
@@ -45,7 +45,7 @@ COREUTILS_CONF_ENV = ac_cv_c_restrict=no \
 	gl_cv_func_getcwd_path_max=yes \
 	gl_cv_func_link_follows_symlink=no \
 	gl_cv_func_lstat_dereferences_slashed_symlink=yes \
-	gl_cv_func_re_compile_pattern_working=yes \
+	gl_cv_func_re_compile_pattern_working_no_icase=yes \
 	gl_cv_func_svid_putenv=yes \
 	gl_cv_func_working_mkstemp=yes \
 	gl_cv_func_working_utimes=yes \
