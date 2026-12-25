@@ -1393,6 +1393,7 @@ F:	package/vim/
 F:	package/wilc-driver/
 F:	package/wireshark/
 F:	package/zlib-ng/
+F:	support/testing/tests/package/br2-external/mongoose/
 F:	support/testing/tests/package/sample_python_libconf.py
 F:	support/testing/tests/package/test_at.py
 F:	support/testing/tests/package/test_bind.py
@@ -1408,12 +1409,16 @@ F:	support/testing/tests/package/test_libnvme/
 F:	support/testing/tests/package/test_minicom.py
 F:	support/testing/tests/package/test_minicom/
 F:	support/testing/tests/package/test_mmc_utils.py
+F:	support/testing/tests/package/test_mongoose.py
 F:	support/testing/tests/package/test_nfs_utils.py
 F:	support/testing/tests/package/test_nfs_utils/
 F:	support/testing/tests/package/test_putty.py
 F:	support/testing/tests/package/test_python_libconf.py
 F:	support/testing/tests/package/test_qt5.py
 F:	support/testing/tests/package/test_qt5/
+F:	support/testing/tests/package/test_rtla.py
+F:	support/testing/tests/package/test_sunxi_tools.py
+F:	support/testing/tests/package/test_sunxi_tools/
 F:	support/testing/tests/package/test_swugenerator.py
 F:	support/testing/tests/package/test_swupdate.py
 F:	support/testing/tests/package/test_swupdate/
@@ -2547,8 +2552,10 @@ F:	package/sdbus-cpp/
 F:	package/spdlog/
 F:	package/sqlitecpp/
 F:	support/testing/tests/package/br2-external/boost/
+F:	support/testing/tests/package/br2-external/protobuf/
 F:	support/testing/tests/package/br2-external/sqlitecpp/
 F:	support/testing/tests/package/test_boost.py
+F:	support/testing/tests/package/test_protobuf.py
 F:	support/testing/tests/package/test_sqlitecpp.py
 
 N:	Michael Trimarchi <michael@amarulasolutions.com>
@@ -2757,6 +2764,9 @@ F:	package/umtprd/
 
 N:	Paul Elder <paul.elder@ideasonboard.com>
 F:	package/raw2rgbpnm/
+
+N:	Pavel Bozhko <pavelboshko@gmail.com>
+F:	package/cpcd/
 
 N:	Pedro Aguilar <paguilar@paguilar.org>
 F:	package/bdwgc/
