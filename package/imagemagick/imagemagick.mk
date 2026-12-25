@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-IMAGEMAGICK_VERSION = 7.1.2-38
+IMAGEMAGICK_VERSION = 7.1.2-39
 IMAGEMAGICK_SITE = $(call github,ImageMagick,ImageMagick,$(IMAGEMAGICK_VERSION))
 IMAGEMAGICK_LICENSE = Apache-2.0
 IMAGEMAGICK_LICENSE_FILES = LICENSE
@@ -39,6 +39,7 @@ IMAGEMAGICK_CONF_OPTS = \
 	--without-openjp2 \
 	--without-perl \
 	--without-raqm \
+	--without-thorvg \
 	--without-wmf \
 	--without-x \
 	--with-gs-font-dir=/usr/share/fonts/gs
@@ -208,6 +209,7 @@ HOST_IMAGEMAGICK_CONF_OPTS = \
 	--without-perl \
 	--without-raqm \
 	--without-raw \
+	--without-thorvg \
 	--without-wmf \
 	--without-x \
 	--without-zip \
