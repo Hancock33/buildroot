@@ -231,6 +231,7 @@ F:	docs/website/
 F:	package/apparmor/
 F:	package/corkscrew/
 F:	package/cups/
+F:	package/cups-browsed/
 F:	package/cups-filters/
 F:	package/cutekeyboard/
 F:	package/fail2ban/
@@ -242,9 +243,11 @@ F:	package/imagemagick/
 F:	package/jq/
 F:	package/libapparmor/
 F:	package/libb64/
+F:	package/libcupsfilters/
 F:	package/libdill/
 F:	package/libkcapi/
 F:	package/libp11/
+F:	package/libppd/
 F:	package/libraqm/
 F:	package/mender-artifact/
 F:	package/mono/
@@ -252,6 +255,7 @@ F:	package/mono-gtksharp3/
 F:	package/monolite/
 F:	package/openjpeg/
 F:	package/p11-kit/
+F:	package/pdfio/
 F:	package/python-can/
 F:	package/python-matplotlib/
 F:	package/python-minimalmodbus/
@@ -272,6 +276,7 @@ F:	package/sshguard/
 F:	package/sunwait/
 F:	package/sysdig/
 F:	package/uthash/
+F:	support/misc/Vagrantfile
 F:	support/testing/tests/package/test_qt6.py
 F:	support/testing/tests/package/test_qt6/
 
