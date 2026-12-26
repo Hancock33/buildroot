@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-DHT_VERSION = 0.28
+DHT_VERSION = 0.29
 DHT_SITE = $(call github,transmission,dht,dht-$(DHT_VERSION))
 DHT_LICENSE = MIT
 DHT_LICENSE_FILES = LICENCE
