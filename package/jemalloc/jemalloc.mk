@@ -24,5 +24,19 @@ endif
 
 JEMALLOC_CONF_ENV += CFLAGS="$(JEMALLOC_CFLAGS)"
 
+ifeq ($(BR2_HOST_COMPILER_JEMALLOC),y)
+# Compilers are short-lived and mostly single-threaded: use a single arena,
+# and don't spend time returning memory to the kernel.
+HOST_JEMALLOC_CONF_OPTS += \
+	--disable-cxx \
+	--disable-stats \
+	--with-malloc-conf=narenas:1,dirty_decay_ms:-1,muzzy_decay_ms:-1
+
+# Linker flags for the compilers. Nothing refers to jemalloc explicitly, so
+# make sure it is not dropped if the host linker defaults to --as-needed.
+HOST_JEMALLOC_COMPILER_LIBS = \
+	-Wl,--push-state,--no-as-needed -ljemalloc -Wl,--pop-state
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))

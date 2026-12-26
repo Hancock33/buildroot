@@ -179,6 +179,16 @@ HOST_GCC_FINAL_CONF_ENV = \
 
 HOST_GCC_FINAL_MAKE_OPTS += $(HOST_GCC_COMMON_MAKE_OPTS)
 
+# Only the compilers proper (cc1, cc1plus, lto1...) are linked with GMPLIBS.
+# Don't use LDFLAGS, as jemalloc must not end up in the LTO plugin, which is
+# loaded by ld. Don't use --with-stage1-libs either, as gcc then no longer
+# links with libstdc++ by itself.
+ifeq ($(BR2_HOST_COMPILER_JEMALLOC),y)
+HOST_GCC_FINAL_DEPENDENCIES += host-jemalloc
+HOST_GCC_FINAL_MAKE_OPTS += \
+	HOST_GMPLIBS="-L$(HOST_DIR)/lib -lmpc -lmpfr -lgmp $(HOST_JEMALLOC_COMPILER_LIBS)"
+endif
+
 # Make sure we have 'cc'
 define HOST_GCC_FINAL_CREATE_CC_SYMLINKS
 	if [ ! -e $(HOST_DIR)/bin/$(GNU_TARGET_NAME)-cc ]; then \

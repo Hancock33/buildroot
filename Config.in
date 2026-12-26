@@ -369,6 +369,19 @@ config BR2_JLEVEL
 	  Number of jobs to run simultaneously. If 0, determine
 	  automatically according to number of CPUs on the host system.
 
+config BR2_HOST_COMPILER_JEMALLOC
+	bool "Use jemalloc in the compilers"
+	help
+	  Link the cross-compiler built by Buildroot (host-gcc-final)
+	  and host-clang with jemalloc instead of using the memory
+	  allocator of the C library of the host. Compilers allocate a
+	  lot of memory, so this can make them a bit faster, but they
+	  may also use more memory.
+
+	  This does not change the code they generate, and has no
+	  effect on the target. Pre-built external toolchains are not
+	  affected.
+
 comment "ccache needs a host gcc >= 8"
 	depends on !BR2_HOST_GCC_AT_LEAST_8
 
