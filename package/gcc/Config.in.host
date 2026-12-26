@@ -125,3 +125,23 @@ config BR2_GCC_ENABLE_GRAPHITE
 	help
 	  This option enables the graphite optimizations in the
 	  compiler.
+
+config BR2_GCC_ENABLE_PGO
+	bool "Optimize the compiler using profile feedback (PGO)"
+	# -fprofile-reproducible
+	depends on BR2_HOST_GCC_AT_LEAST_10
+	help
+	  Build the final cross-compiler twice: first an instrumented
+	  version, trained by building the gcc target libraries, and
+	  then the real one, optimized with the collected profile.
+
+	  This makes the compiler itself faster. It does not change the
+	  code it generates for the target.
+
+	  Building the toolchain takes much longer and temporarily needs
+	  several more GB of disk space, so this is only worthwhile if
+	  the toolchain is used for large or repeated builds. The host
+	  compiler must be gcc.
+
+comment "Compiler PGO needs host gcc >= 10"
+	depends on !BR2_HOST_GCC_AT_LEAST_10

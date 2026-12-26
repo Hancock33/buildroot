@@ -21,4 +21,12 @@ TARGET_CLANG_CCACHE_CHECK := string:clang-$(LLVM_PROJECT_VERSION)-$(shell \
 			$(addsuffix /$(p)/$(LLVM_PROJECT_VERSION)/*.patch,$(call qstrip,$(BR2_GLOBAL_PATCH_DIR)))))) \
 	| sha256sum | cut -c -16)
 
+# Flags to build host-llvm and host-clang with the profile collected while
+# building host-llvm. A mismatch only means the profile of that function is
+# ignored, so don't make it fatal.
+LLVM_PROJECT_PGO_USE_FLAGS = \
+	-fprofile-use \
+	-fprofile-reproducible=parallel-runs \
+	-Wno-error=coverage-mismatch
+
 include $(sort $(wildcard package/llvm-project/*/*.mk))

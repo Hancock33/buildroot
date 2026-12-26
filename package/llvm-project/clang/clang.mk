@@ -117,5 +117,24 @@ CLANG_CONF_OPTS += -DLLVM_DYLIB_COMPONENTS=all
 # python bindings unconditionally:
 HOST_CLANG_CONF_OPTS += -DCLANG_PYTHON_BINDINGS_VERSIONS=$(PYTHON3_VERSION_MAJOR)
 
+ifeq ($(BR2_PACKAGE_HOST_CLANG_PGO),y)
+HOST_CLANG_CONF_OPTS += \
+	-DCMAKE_C_FLAGS="$(HOST_CFLAGS) $(LLVM_PROJECT_PGO_USE_FLAGS)" \
+	-DCMAKE_CXX_FLAGS="$(HOST_CXXFLAGS) $(LLVM_PROJECT_PGO_USE_FLAGS)"
+
+# The profile data is not reliably part of the ccache hash.
+HOST_CLANG_BUILD_ENV += CCACHE_DISABLE=1
+
+# The profile is collected while building host-llvm
+define HOST_CLANG_PGO_EXTRACT_PROFILE
+	$(Q)if [ ! -f $(HOST_LLVM_DIR)/pgo-clang.tar ]; then \
+		echo "ERROR: no clang profile, run 'make host-llvm-dirclean' first" >&2; \
+		exit 1; \
+	fi
+	tar xf $(HOST_LLVM_DIR)/pgo-clang.tar -C $(HOST_CLANG_BUILDDIR)
+endef
+HOST_CLANG_POST_CONFIGURE_HOOKS += HOST_CLANG_PGO_EXTRACT_PROFILE
+endif # BR2_PACKAGE_HOST_CLANG_PGO
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))

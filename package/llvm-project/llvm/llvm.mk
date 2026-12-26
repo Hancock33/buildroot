@@ -307,5 +307,108 @@ define LLVM_DELETE_LLVM_TBLGEN_TARGET
 endef
 LLVM_POST_INSTALL_TARGET_HOOKS = LLVM_DELETE_LLVM_TBLGEN_TARGET
 
+ifeq ($(BR2_PACKAGE_HOST_CLANG_PGO),y)
+# The training workload is built for the target
+HOST_LLVM_DEPENDENCIES += toolchain
+
+HOST_LLVM_CONF_OPTS += \
+	-DCMAKE_C_FLAGS="$(HOST_CFLAGS) $(LLVM_PROJECT_PGO_USE_FLAGS)" \
+	-DCMAKE_CXX_FLAGS="$(HOST_CXXFLAGS) $(LLVM_PROJECT_PGO_USE_FLAGS)"
+
+# The profile data is not reliably part of the ccache hash.
+HOST_LLVM_BUILD_ENV += CCACHE_DISABLE=1
+
+# Clang spends most of its time in libLLVM, so llvm and clang have to be
+# trained together: build both, instrumented, from the llvm-project tree.
+define HOST_LLVM_PGO_BUILD_INSTRUMENTED
+	@$(call MESSAGE,"Building instrumented llvm and clang")
+	rm -rf $(@D)/build-pgo
+	mkdir -p $(@D)/build-pgo
+	cd $(@D)/build-pgo && \
+	PATH=$(BR_PATH) \
+	$(BR2_CMAKE) $(HOST_LLVM_SRCDIR) \
+		-G$(HOST_LLVM_GENERATOR) \
+		-DCMAKE_MAKE_PROGRAM="$(HOST_LLVM_GENERATOR_PROGRAM)" \
+		-DCMAKE_FIND_ROOT_PATH="$(HOST_DIR)" \
+		-DCMAKE_INSTALL_PREFIX="$(HOST_DIR)" \
+		-DCMAKE_EXE_LINKER_FLAGS="$(HOST_LDFLAGS)" \
+		-DCMAKE_SHARED_LINKER_FLAGS="$(HOST_LDFLAGS)" \
+		-DCMAKE_C_COMPILER="$(CMAKE_HOST_C_COMPILER)" \
+		-DCMAKE_CXX_COMPILER="$(CMAKE_HOST_CXX_COMPILER)" \
+		$(CMAKE_COMMON_OPTS) \
+		$(HOST_LLVM_CONF_OPTS) \
+		-DCMAKE_C_FLAGS="$(HOST_CFLAGS) -fprofile-generate" \
+		-DCMAKE_CXX_FLAGS="$(HOST_CXXFLAGS) -fprofile-generate" \
+		-DLLVM_CCACHE_BUILD=OFF \
+		-DLLVM_ENABLE_PROJECTS=clang \
+		-DCLANG_BUILD_EXAMPLES=OFF \
+		-DCLANG_INCLUDE_DOCS=OFF \
+		-DCLANG_INCLUDE_TESTS=OFF
+	$(HOST_MAKE_ENV) $(HOST_LLVM_BUILD_ENV) $(BR2_CMAKE) \
+		--build $(@D)/build-pgo -j$(PARALLEL_JOBS) \
+		--target clang clang-resource-headers
+endef
+
+# Forget what was recorded when running tablegen during the build, then
+# build some of the llvm sources for the target. The generated headers were
+# configured for the host, so a few files may not build for the target: that
+# is fine as long as most of them do.
+define HOST_LLVM_PGO_RUN_TRAINING
+	@$(call MESSAGE,"Training instrumented clang")
+	find $(@D)/build-pgo -name '*.gcda' -delete
+	mkdir -p $(@D)/build-pgo/train
+	$(Q)cd $(@D)/llvm/lib && \
+	gccdir=$$($(TARGET_CC) -print-search-dirs | sed -n 's/^install: //p') && \
+	flags="--sysroot=$(STAGING_DIR) --gcc-install-dir=$$(realpath $$gccdir)" && \
+	flags="$$flags -w -fPIC -D_GNU_SOURCE -I$(@D)/llvm/include" && \
+	flags="$$flags -I$(@D)/build-pgo/include" && \
+	export flags && \
+	ls Support/*.cpp IR/*.cpp Support/reg*.c Support/BLAKE3/blake3*.c \
+		> $(@D)/build-pgo/train/files.list && \
+	xargs -P $(PARALLEL_JOBS) -n 1 sh -c ' \
+		out=$(@D)/build-pgo/train/$$(echo $$1 | tr / _); \
+		case $$1 in \
+		*.c) opts="-Os -O2 -O3"; std= ;; \
+		*) opts=-O2; std="-std=c++17 -fno-exceptions -fno-rtti" ;; \
+		esac; \
+		for opt in $$opts; do \
+			$(@D)/build-pgo/bin/clang $$flags $$std $$opt \
+				-c $$1 -o $$out.o 2>$$out.log || :; \
+		done' sh < $(@D)/build-pgo/train/files.list && \
+	total=$$(wc -l < $(@D)/build-pgo/train/files.list) && \
+	built=$$(find $(@D)/build-pgo/train -name '*.o' | wc -l) && \
+	echo "clang training: $$built of $$total files built" && \
+	if [ $$((built * 2)) -lt $$total ]; then \
+		echo "ERROR: clang training failed, see $(@D)/build-pgo/train/*.log" >&2; \
+		exit 1; \
+	fi
+endef
+
+# gcc looks for the .gcda files next to the object files, so copy them to
+# the same relative location in the real build directory. The ones of clang
+# are kept for host-clang, which is built standalone and thus does not have
+# the tools/clang/ prefix.
+define HOST_LLVM_PGO_SAVE_PROFILE
+	$(Q)cd $(@D)/build-pgo && \
+	find . -name '*.gcda' ! -path './tools/clang/*' > llvm.list && \
+	(cd tools/clang && find . -name '*.gcda') > clang.list && \
+	if [ ! -s llvm.list ] || [ ! -s clang.list ]; then \
+		echo "ERROR: no clang profile collected, is HOSTCC really gcc?" >&2; \
+		exit 1; \
+	fi && \
+	tar cf llvm.tar -T llvm.list && \
+	tar xf llvm.tar -C $(HOST_LLVM_BUILDDIR) && \
+	tar cf $(@D)/pgo-clang.tar -C tools/clang -T $(@D)/build-pgo/clang.list
+	rm -rf $(@D)/build-pgo
+endef
+
+# Done at the configure step so that restarting a failed build does not
+# repeat the training.
+HOST_LLVM_POST_CONFIGURE_HOOKS += \
+	HOST_LLVM_PGO_BUILD_INSTRUMENTED \
+	HOST_LLVM_PGO_RUN_TRAINING \
+	HOST_LLVM_PGO_SAVE_PROFILE
+endif # BR2_PACKAGE_HOST_CLANG_PGO
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))

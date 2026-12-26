@@ -52,10 +52,13 @@ HOST_GCC_FINAL_PRE_CONFIGURE_HOOKS += HOST_GCC_CONFIGURE_SYMLINK
 #
 # So we must completely override the generic commands and provide our own.
 #
-define HOST_GCC_FINAL_CONFIGURE_CMDS
-	(cd $(HOST_GCC_FINAL_SRCDIR) && rm -rf config.cache; \
+# $(1): build directory, relative to $(@D)
+# $(2): additional flags to build the compiler itself
+define HOST_GCC_FINAL_CONFIGURE_BUILD
+	(cd $(@D)/$(1) && rm -rf config.cache; \
 		$(HOST_CONFIGURE_OPTS) \
-		CFLAGS="$(HOST_CFLAGS)" \
+		CFLAGS="$(HOST_CFLAGS) $(2)" \
+		CXXFLAGS="$(HOST_CXXFLAGS) $(2)" \
 		LDFLAGS="$(HOST_LDFLAGS)" \
 		$(HOST_GCC_FINAL_CONF_ENV) \
 		./configure \
@@ -65,6 +68,65 @@ define HOST_GCC_FINAL_CONFIGURE_CMDS
 		$(QUIET) $(HOST_GCC_FINAL_CONF_OPTS) \
 	)
 endef
+
+define HOST_GCC_FINAL_CONFIGURE_CMDS
+	$(call HOST_GCC_FINAL_CONFIGURE_BUILD,$(HOST_GCC_FINAL_SUBDIR),$(HOST_GCC_FINAL_PGO_USE_FLAGS))
+endef
+
+# 'make profiledbootstrap' only works for native compilers, so do the
+# equivalent by hand: build an instrumented compiler in build-pgo, train
+# it, then build the real compiler using the collected profile.
+ifeq ($(BR2_GCC_ENABLE_PGO),y)
+# Same flags as gcc's own STAGEfeedback_CFLAGS. A mismatch only means the
+# profile of that function is ignored, so don't make it fatal.
+HOST_GCC_FINAL_PGO_USE_FLAGS = \
+	-fprofile-use \
+	-fprofile-reproducible=parallel-runs \
+	-Wno-error=coverage-mismatch
+
+# The profile data is not reliably part of the ccache hash.
+HOST_GCC_FINAL_MAKE_ENV += CCACHE_DISABLE=1
+
+# Building the target libraries (libgcc, libstdc++...) is the main training
+# workload. As most of them are C++, also build some C code: the zlib copy
+# bundled with gcc. It has K&R prototypes, hence -std=gnu11.
+#
+# gcc looks for the .gcda files next to the object files, so copy them to
+# the same relative location in the real build directory. Leave out those
+# from configure tests, they would not match the tests of the real build.
+#
+# This is done at the configure step so that restarting a failed build does
+# not repeat the training.
+define HOST_GCC_FINAL_PGO_TRAIN
+	@$(call MESSAGE,"Building instrumented compiler and collecting profile")
+	rm -rf $(@D)/build-pgo
+	mkdir -p $(@D)/build-pgo
+	ln -sf ../configure $(@D)/build-pgo/configure
+	$(call HOST_GCC_FINAL_CONFIGURE_BUILD,build-pgo,-fprofile-generate)
+	$(HOST_MAKE_ENV) $(HOST_GCC_FINAL_MAKE_ENV) $(HOST_GCC_FINAL_MAKE) \
+		$(HOST_GCC_FINAL_MAKE_OPTS) -C $(@D)/build-pgo
+	$(Q)for opt in -Os -O2 -O3; do \
+		for f in adler32 compress crc32 deflate infback inffast \
+			inflate inftrees trees uncompr; do \
+			$(HOST_MAKE_ENV) $(@D)/build-pgo/gcc/xgcc \
+				-B$(@D)/build-pgo/gcc/ \
+				$(GCC_COMMON_TARGET_CFLAGS) -std=gnu11 $$opt \
+				-c $(@D)/zlib/$$f.c \
+				-o $(@D)/build-pgo/pgo-train.o || exit 1; \
+		done; \
+	done
+	$(Q)cd $(@D)/build-pgo && \
+		find . -name '*.gcda' ! -name 'conftest*' > pgo-files.list && \
+		if ! grep -q '/toplev\.gcda$$' pgo-files.list; then \
+			echo "ERROR: no gcc profile collected, is HOSTCC really gcc?" >&2; \
+			exit 1; \
+		fi && \
+		tar cf pgo-files.tar -T pgo-files.list && \
+		tar xf pgo-files.tar -C $(@D)/$(HOST_GCC_FINAL_SUBDIR)
+	rm -rf $(@D)/build-pgo
+endef
+HOST_GCC_FINAL_POST_CONFIGURE_HOOKS += HOST_GCC_FINAL_PGO_TRAIN
+endif # BR2_GCC_ENABLE_PGO
 
 # Languages supported by the cross-compiler
 GCC_FINAL_CROSS_LANGUAGES-y = c
