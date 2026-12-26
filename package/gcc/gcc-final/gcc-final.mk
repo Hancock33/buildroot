@@ -84,6 +84,13 @@ HOST_GCC_FINAL_PGO_USE_FLAGS = \
 	-fprofile-reproducible=parallel-runs \
 	-Wno-error=coverage-mismatch
 
+# The instrumented compiler is not built with LTO: the profile is applied
+# before the LTO bytecode is written, so it matches anyway. Use fat objects
+# so that the archives work without the gcc-ar and gcc-ranlib wrappers.
+ifeq ($(BR2_GCC_ENABLE_PGO_LTO),y)
+HOST_GCC_FINAL_PGO_USE_FLAGS += -flto=auto -ffat-lto-objects
+endif
+
 # The profile data is not reliably part of the ccache hash.
 HOST_GCC_FINAL_MAKE_ENV += CCACHE_DISABLE=1
 
