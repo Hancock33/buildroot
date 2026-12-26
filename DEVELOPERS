@@ -609,9 +609,6 @@ N:	Brandon Maier <brandon.maier@gmail.com>
 F:	package/dtc/
 F:	support/testing/tests/package/test_dtc*
 
-N:	Brock Williams <brock@cottonwoodcomputer.com>
-F:	package/pdmenu/
-
 N:	Bryan Brattlof <bb@ti.com>
 F:	board/ti/
 F:	board/beagleboard/beagleplay/
@@ -2934,7 +2931,6 @@ F:	package/libvips/
 N:	Pieterjan Camerlynck <pieterjanca@gmail.com>
 F:	package/libdvbpsi/
 F:	package/libliftoff/
-F:	package/mraa/
 F:	package/synergy/
 
 N:	Qais Yousef <qais.yousef@arm.com>
@@ -3169,7 +3165,6 @@ F:	package/basu/
 F:	package/sdbus-cpp/
 
 N:	Sergey Matyukevich <geomatsi@gmail.com>
-F:	boot/arm-trusted-firmware/
 F:	board/linksprite/pcduino
 F:	board/orangepi/orangepi-5-plus
 F:	board/orangepi/orangepi-zero
@@ -3185,9 +3180,7 @@ F:	configs/orangepi_zero_defconfig
 F:	configs/orangepi_zero_plus2_defconfig
 F:	configs/orangepi_zero2w_defconfig
 F:	package/armbian-firmware/
-F:	package/hostapd/
 F:	package/rtl8189fs/
-F:	package/wpa_supplicant/
 F:	package/xr819-xradio/
 
 N:	Sergio Prado <sergio.prado@e-labworks.com>
