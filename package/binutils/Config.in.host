@@ -36,6 +36,23 @@ config BR2_BINUTILS_GPROFNG
 	help
 	  This option enables support for gprofng, a new profiler.
 
+config BR2_BINUTILS_BUILD_LTO
+	bool "Optimize binutils using link-time optimization (LTO)"
+	depends on BR2_HOST_GCC_AT_LEAST_10 # -flto=auto
+	help
+	  Build the cross-binutils (assembler, linker...) with
+	  link-time optimization, to make them a bit faster. Building
+	  binutils takes longer and needs more memory.
+
+	  The host compiler must be gcc, built with LTO support.
+
+	  This only affects how binutils itself is built. Support for
+	  linking LTO objects is always enabled, and LTO for target
+	  packages is controlled by BR2_ENABLE_LTO.
+
+comment "Binutils LTO needs host gcc >= 10"
+	depends on !BR2_HOST_GCC_AT_LEAST_10
+
 config BR2_BINUTILS_EXTRA_CONFIG_OPTIONS
 	string "Additional binutils options"
 	default ""

@@ -140,6 +140,16 @@ else
 HOST_BINUTILS_CONF_OPTS += --disable-gprofng
 endif
 
+# Build the tools themselves with LTO. This is unrelated to --enable-lto
+# above, which is about handling LTO objects. Use fat objects, as libbfd and
+# libiberty are static libraries, also used by host-elf2flt.
+ifeq ($(BR2_BINUTILS_BUILD_LTO),y)
+HOST_BINUTILS_LTO_FLAGS = -flto=auto -ffat-lto-objects
+HOST_BINUTILS_CONF_ENV += \
+	CFLAGS="$(HOST_CFLAGS) $(HOST_BINUTILS_LTO_FLAGS)" \
+	CXXFLAGS="$(HOST_CXXFLAGS) $(HOST_BINUTILS_LTO_FLAGS)"
+endif
+
 # binutils run configure script of subdirs at make time, so ensure
 # our TARGET_CONFIGURE_ARGS are taken into consideration for those
 BINUTILS_MAKE_ENV = $(TARGET_CONFIGURE_ARGS)
