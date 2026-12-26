@@ -37,6 +37,16 @@ config BR2_PACKAGE_PYTHON3_PY_PYC
 
 endchoice
 
+config BR2_PACKAGE_PYTHON3_LTO
+	bool "link-time optimization (LTO)"
+	help
+	  Build the Python interpreter for the target with link-time
+	  optimization, to make it a bit faster. Building it takes
+	  longer.
+
+	  The toolchain must support LTO, which is always the case for
+	  toolchains built by Buildroot.
+
 menu "core python3 modules"
 
 comment "The following modules are unusual or require extra libraries"

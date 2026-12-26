@@ -75,7 +75,27 @@ HOST_PYTHON3_CONF_ENV += \
 	py_cv_module__ssl=n/a
 endif
 
+ifeq ($(BR2_PACKAGE_HOST_PYTHON3_PGO_LTO),y)
+HOST_PYTHON3_CONF_OPTS += \
+	--enable-optimizations \
+	--with-lto=full
+
+# The profile data is not reliably part of the ccache hash.
+HOST_PYTHON3_MAKE_ENV += CCACHE_DISABLE=1
+
+# The training workload is part of the test suite. Some tests may fail as
+# several modules are disabled, which doesn't matter for the profile, so
+# accept exit code 2 (failed tests), but not a crash of the interpreter.
+HOST_PYTHON3_MAKE_OPTS += \
+	PROFILE_TASK='-m test --pgo --timeout=1200 || test $$$$? -eq 2'
+endif
+
 PYTHON3_INSTALL_STAGING = YES
+
+# PGO is not possible here, as it needs to run the target python.
+ifeq ($(BR2_PACKAGE_PYTHON3_LTO),y)
+PYTHON3_CONF_OPTS += --with-lto=full
+endif
 
 ifeq ($(BR2_PACKAGE_PYTHON3_BERKELEYDB),y)
 PYTHON3_DEPENDENCIES += berkeleydb
