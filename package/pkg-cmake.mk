@@ -40,6 +40,21 @@ CMAKE_CCACHE_OPTS = \
 	-DCMAKE_CXX_COMPILER_LAUNCHER="$(CMAKE_HOST_CXX_COMPILER_LAUNCHER)"
 endif
 
+# Target packages built with clang also need a compiler check for ccache (see
+# TARGET_CLANG_CCACHE_CHECK). Packages that select another compiler in their
+# _CONF_OPTS must not get it, or ccache would not notice that compiler change.
+CMAKE_TARGET_CCACHE_OPTS = $(CMAKE_CCACHE_OPTS)
+ifeq ($(BR2_CCACHE)$(BR2_CMAKE_USE_CLANG),yy)
+CMAKE_NON_CLANG_COMPILER = \
+	$(filter-out %/clang %/clang++,\
+		$(filter -DCMAKE_C_COMPILER=% -DCMAKE_CXX_COMPILER=%,\
+			$(subst ",,$($(PKG)_CONF_OPTS))))
+CMAKE_TARGET_CCACHE_OPTS = \
+	$(if $(strip $(CMAKE_NON_CLANG_COMPILER)),\
+		$(CMAKE_CCACHE_OPTS),\
+		$(subst env;,env;CCACHE_COMPILERCHECK=$(TARGET_CLANG_CCACHE_CHECK);,$(CMAKE_CCACHE_OPTS)))
+endif
+
 # CMAKE_RULE_MESSAGES=OFF is always passed (see CMAKE_COMMON_OPTS), so only
 # the install messages need to be silenced here.
 ifneq ($(QUIET),)
@@ -154,7 +169,7 @@ define $(2)_CONFIGURE_CMDS
 		-DCMAKE_SHARED_LINKER_FLAGS=$$(BR2_TARGET_LDFLAGS) \
 		-DOPTIMIZATION_FLAG="$$(TARGET_OPTIMIZATION)" \
 		$$(CMAKE_COMMON_OPTS) \
-		$$(CMAKE_CCACHE_OPTS) \
+		$$(CMAKE_TARGET_CCACHE_OPTS) \
 		$$(CMAKE_CLANG) \
 		$$(CMAKE_QUIET) \
 		$$($$(PKG)_CONF_OPTS) \
