@@ -222,10 +222,14 @@ N:	Andrey Yurovsky <yurovsky@gmail.com>
 F:	package/rauc/
 
 N:	Angelo Compagnucci <angelo.compagnucci@gmail.com>
+F:	board/acmesystems/
 F:	board/friendlyarm/nanopi-neo-air/
+F:	board/luckfox/pico-mini/
 F:	board/sipeed/lichee_rv/
 F:	board/sipeed/lichee_rv_dock/
+F:	configs/acmesystems_*
 F:	configs/friendlyarm_nanopi_neo_air_defconfig
+F:	configs/luckfox_pico_mini_*
 F:	configs/sipeed_lichee_rv*
 F:	docs/website/
 F:	package/apparmor/
@@ -1151,6 +1155,7 @@ F:	package/python-pymodbus/
 
 N:	Fengwei Tan <tfx2001@outlook.com>
 F:	package/btop/
+F:	package/gstreamer1/
 F:	support/testing/tests/core/test_flat_stacksize.py
 
 N:	Fiona Klute <fiona.klute@gmx.de>
@@ -1694,6 +1699,9 @@ F:	configs/orangepi_pc2_defconfig
 N:	Jean Burgat <jeanburgat33@gmail.com>
 F:	package/openfpgaloader/
 
+N:	Jean-Paul Etienne <fractalclone@gmail.com>
+F:	package/rockchip-rkdeveloptool/
+
 N:	Jens Kleintje <scooby22@web.de>
 F:	package/gcnano-binaries/
 
@@ -1885,7 +1893,6 @@ F:	board/armadeus/
 F:	configs/armadeus*
 F:	package/abootimg/
 F:	package/gpm/
-F:	package/lbreakout2/
 F:	package/libcddb/
 F:	package/libmodbus/
 F:	package/ltris/
