@@ -10,6 +10,18 @@ config BR2_PACKAGE_HOST_CMAKE
 
 	  http://www.cmake.org/
 
+# Doesn't depend on BR2_PACKAGE_HOST_CMAKE: host-cmake is also built as a
+# dependency of other packages when it is not selected.
+config BR2_PACKAGE_HOST_CMAKE_LTO
+	bool "optimize host cmake (LTO)"
+	help
+	  Build host-cmake with link-time optimization, to make it a
+	  bit faster. Building it takes longer.
+
+	  This only has an effect if host-cmake is built: by default,
+	  Buildroot uses the cmake of the system if it is recent
+	  enough.
+
 # The minimum system cmake version we expect if 3.18 as provided by
 # Debian bullseye, that we use in our reference build docker image.
 config BR2_HOST_CMAKE_AT_LEAST_3_19
