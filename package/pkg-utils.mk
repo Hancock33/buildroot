@@ -289,12 +289,14 @@ endef
 # proper staging and host directories for the current package: find
 # all text files that contain the PPD root, and replace it with the
 # current package's PPD.
+# 'file -00' prints the file name and its type, each followed by a NUL, so a
+# single call can handle many files.
 # $1: destination root directory containing host and staging
 define ppd-fixup-paths
 	$(Q)grep --binary-files=without-match -lrZ '$(PER_PACKAGE_DIR)/[^/]\+/' $(HOST_DIR) \
-	|while read -d '' f; do \
-		file -b --mime-type "$${f}" | grep -q '^text/' || continue; \
-		printf '%s\0' "$${f}"; \
+	|xargs -0 --no-run-if-empty file -00 --mime-type \
+	|while IFS= read -r -d '' f && IFS= read -r -d '' t; do \
+		case "$${t}" in (text/*) printf '%s\0' "$${f}";; esac; \
 	done \
 	|xargs -0 --no-run-if-empty \
 		$(SED) 's:$(PER_PACKAGE_DIR)/[^/]\+/:$(1)/:g'
