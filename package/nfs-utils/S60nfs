@@ -27,6 +27,17 @@ start() {
 	/usr/sbin/exportfs -r
 	[ $? = 0 ] && echo "OK" || echo "FAIL"
 
+	# Tracks the NFSv4 clients, nfsd looks for it when it starts. They talk
+	# through a pipe in rpc_pipefs. Only installed with NFSv4 support.
+	if [ -x /usr/sbin/nfsdcld ]; then
+		printf "Starting NFS client tracking: "
+		mkdir -p /run/nfs/rpc_pipefs
+		mountpoint -q /run/nfs/rpc_pipefs || \
+			mount -t rpc_pipefs rpc_pipefs /run/nfs/rpc_pipefs
+		/usr/sbin/nfsdcld
+		[ $? = 0 ] && echo "OK" || echo "FAIL"
+	fi
+
 	printf "Starting NFS daemon: "
 	rpc.nfsd ${NR_THREADS}
 	[ $? = 0 ] && echo "OK" || echo "FAIL"
@@ -50,6 +61,12 @@ stop() {
 	printf "Shutting down NFS services: "
 	/usr/sbin/exportfs -au
 	[ $? = 0 ] && echo "OK" || echo "FAIL"
+
+	if [ -x /usr/sbin/nfsdcld ]; then
+		printf "Stopping NFS client tracking: "
+		killall -q nfsdcld 2>/dev/null
+		[ $? = 0 ] && echo "OK" || echo "FAIL"
+	fi
 
 	printf "Stopping NFS statd: "
 	killall -q rpc.statd 2>/dev/null
