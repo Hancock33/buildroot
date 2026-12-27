@@ -308,8 +308,10 @@ endef
 LLVM_POST_INSTALL_TARGET_HOOKS = LLVM_DELETE_LLVM_TBLGEN_TARGET
 
 ifeq ($(BR2_PACKAGE_HOST_CLANG_PGO),y)
-# The training workload is built for the target
-HOST_LLVM_DEPENDENCIES += toolchain
+# The training workload is built for the build machine, using its own
+# headers. Don't use the target toolchain: with BR2_CMAKE_USE_CLANG, glibc
+# depends on host-lld and thus on host-llvm, so it can't be built before.
+HOST_LLVM_PGO_BACKEND = $(if $(filter aarch64,$(HOSTARCH)),AArch64,X86)
 
 HOST_LLVM_CONF_OPTS += \
 	-DCMAKE_C_FLAGS="$(HOST_CFLAGS) $(LLVM_PROJECT_PGO_USE_FLAGS)" \
@@ -341,6 +343,7 @@ define HOST_LLVM_PGO_BUILD_INSTRUMENTED
 		-DCMAKE_CXX_FLAGS="$(HOST_CXXFLAGS) -fprofile-generate" \
 		-DLLVM_CCACHE_BUILD=OFF \
 		-DLLVM_ENABLE_PROJECTS=clang \
+		-DLLVM_TARGETS_TO_BUILD="$(subst $(space),;,$(sort $(LLVM_TARGETS_TO_BUILD) $(HOST_LLVM_PGO_BACKEND)))" \
 		-DCLANG_BUILD_EXAMPLES=OFF \
 		-DCLANG_INCLUDE_DOCS=OFF \
 		-DCLANG_INCLUDE_TESTS=OFF
@@ -350,16 +353,16 @@ define HOST_LLVM_PGO_BUILD_INSTRUMENTED
 endef
 
 # Forget what was recorded when running tablegen during the build, then
-# build some of the llvm sources for the target. The generated headers were
-# configured for the host, so a few files may not build for the target: that
-# is fine as long as most of them do.
+# build some of the llvm sources. A few files need additional include paths
+# and don't build: that is fine as long as most of them do.
 define HOST_LLVM_PGO_RUN_TRAINING
 	@$(call MESSAGE,"Training instrumented clang")
 	find $(@D)/build-pgo -name '*.gcda' -delete
 	mkdir -p $(@D)/build-pgo/train
 	$(Q)cd $(@D)/llvm/lib && \
-	gccdir=$$($(TARGET_CC) -print-search-dirs | sed -n 's/^install: //p') && \
-	flags="--sysroot=$(STAGING_DIR) --gcc-install-dir=$$(realpath $$gccdir)" && \
+	gccdir=$$($(HOSTCC_NOCCACHE) -print-search-dirs | sed -n 's/^install: //p') && \
+	flags="--target=$$($(HOSTCC_NOCCACHE) -dumpmachine)" && \
+	flags="$$flags --gcc-install-dir=$$(realpath $$gccdir)" && \
 	flags="$$flags -w -fPIC -D_GNU_SOURCE -I$(@D)/llvm/include" && \
 	flags="$$flags -I$(@D)/build-pgo/include" && \
 	export flags && \
@@ -388,9 +391,15 @@ endef
 # the same relative location in the real build directory. The ones of clang
 # are kept for host-clang, which is built standalone and thus does not have
 # the tools/clang/ prefix.
+#
+# Only the backend of the build machine was trained. Leave out the profile of
+# the other ones, or gcc would consider them as never executed and optimize
+# them for size.
 define HOST_LLVM_PGO_SAVE_PROFILE
 	$(Q)cd $(@D)/build-pgo && \
-	find . -name '*.gcda' ! -path './tools/clang/*' > llvm.list && \
+	find . -name '*.gcda' ! -path './tools/clang/*' \
+		\( ! -path './lib/Target/*' \
+		-o -path './lib/Target/$(HOST_LLVM_PGO_BACKEND)/*' \) > llvm.list && \
 	(cd tools/clang && find . -name '*.gcda') > clang.list && \
 	if [ ! -s llvm.list ] || [ ! -s clang.list ]; then \
 		echo "ERROR: no clang profile collected, is HOSTCC really gcc?" >&2; \
