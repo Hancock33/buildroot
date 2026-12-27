@@ -53,24 +53,28 @@ XSERVER_XORG_SERVER_CONF_OPTS = \
 	-Ddefault_font_path=/usr/share/fonts/X11/
 
 ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER_XEPHYR),y)
-	-Dxephyr=true
+XSERVER_XORG_SERVER_CONF_OPTS += -Dxephyr=true
 else
-	-Dxephyr=false
+XSERVER_XORG_SERVER_CONF_OPTS += -Dxephyr=false
 endif
 
 ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER_XVFB),y)
-	-Dxvfb=true
+XSERVER_XORG_SERVER_CONF_OPTS += -Dxvfb=true
 else
-	-Dxvfb=false
+XSERVER_XORG_SERVER_CONF_OPTS += -Dxvfb=false
 endif
 
 ifeq ($(BR2_PACKAGE_SYSTEMD),y)
-XSERVER_XORG_SERVER_CONF_OPTS += \
-	-Dsystemd_logind=true
-XSERVER_XORG_SERVER_DEPENDENCIES += \
-	systemd
+XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_notify=true
+XSERVER_XORG_SERVER_DEPENDENCIES += systemd
+ifeq ($(BR2_PACKAGE_SYSTEMD_LOGIND),y)
+XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=true
+else
+XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=false
+endif
 else
 XSERVER_XORG_SERVER_CONF_OPTS += \
+	-Dsystemd_notify=false \
 	-Dsystemd_logind=false
 endif
 
