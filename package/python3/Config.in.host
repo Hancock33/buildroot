@@ -31,14 +31,21 @@ endif
 
 # Not in the above condition: host-python3 is also built as a dependency of
 # many packages when it is not selected.
-config BR2_PACKAGE_HOST_PYTHON3_PGO_LTO
-	bool "optimize host python3 (PGO and LTO)"
+config BR2_PACKAGE_HOST_PYTHON3_PGO
+	bool "optimize host python3 using profile feedback (PGO)"
 	help
-	  Build host-python3 with profile guided optimization and
-	  link-time optimization. This makes the Python code that runs
-	  during the build (e.g. meson) faster.
+	  Build host-python3 with profile guided optimization. This
+	  makes the Python code that runs during the build (e.g. meson)
+	  faster.
 
 	  Building host-python3 takes much longer, as it is built twice
 	  and runs a part of its test suite to collect the profile.
+
+config BR2_PACKAGE_HOST_PYTHON3_LTO
+	bool "optimize host python3 using link-time optimization (LTO)"
+	help
+	  Build host-python3 with link-time optimization, to make it a
+	  bit faster. Building it takes longer. It can be combined with
+	  profile feedback (PGO).
 
 	  The host compiler must support LTO.

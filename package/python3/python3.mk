@@ -75,10 +75,12 @@ HOST_PYTHON3_CONF_ENV += \
 	py_cv_module__ssl=n/a
 endif
 
-ifeq ($(BR2_PACKAGE_HOST_PYTHON3_PGO_LTO),y)
-HOST_PYTHON3_CONF_OPTS += \
-	--enable-optimizations \
-	--with-lto=full
+ifeq ($(BR2_PACKAGE_HOST_PYTHON3_LTO),y)
+HOST_PYTHON3_CONF_OPTS += --with-lto=full
+endif
+
+ifeq ($(BR2_PACKAGE_HOST_PYTHON3_PGO),y)
+HOST_PYTHON3_CONF_OPTS += --enable-optimizations
 
 # The profile data is not reliably part of the ccache hash.
 HOST_PYTHON3_MAKE_ENV += CCACHE_DISABLE=1
