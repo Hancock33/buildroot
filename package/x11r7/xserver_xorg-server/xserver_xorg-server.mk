@@ -39,21 +39,29 @@ XSERVER_XORG_SERVER_DEPENDENCIES = \
 	xkeyboard-config \
 	pixman \
 	mcookie \
-	mesa3d \
 	host-pkgconf
 
 # We force -O2 regardless of the optimization level chosen by the
 # user, as the X.org server is known to trigger some compiler bugs at
 # -Os on several architectures.
+XSERVER_XORG_SERVER_CFLAGS = $(TARGET_CFLAGS) -O2
+
 XSERVER_XORG_SERVER_CONF_OPTS = \
+	-Dbuilder_addr=buildroot@buildroot.org \
+	-Ddevel-docs=false \
 	-Ddocs=false \
+	-Dfontrootdir=/usr/share/fonts/X11 \
 	-Dhal=false \
 	-Dxnest=false \
-	-Dbuilder_addr=buildroot@buildroot.org \
-	-Ddefault_font_path=/usr/share/fonts/X11/
+	-Dxselinux=false
 
 ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER_XEPHYR),y)
 XSERVER_XORG_SERVER_CONF_OPTS += -Dxephyr=true
+XSERVER_XORG_SERVER_DEPENDENCIES += \
+	xcb-util-image \
+	xcb-util-keysyms \
+	xcb-util-renderutil \
+	xcb-util-wm
 else
 XSERVER_XORG_SERVER_CONF_OPTS += -Dxephyr=false
 endif
@@ -67,35 +75,53 @@ endif
 ifeq ($(BR2_PACKAGE_SYSTEMD),y)
 XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_notify=true
 XSERVER_XORG_SERVER_DEPENDENCIES += systemd
-ifeq ($(BR2_PACKAGE_SYSTEMD_LOGIND),y)
-XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=true
 else
-XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=false
-endif
-else
-XSERVER_XORG_SERVER_CONF_OPTS += \
-	-Dsystemd_notify=false \
-	-Dsystemd_logind=false
+XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_notify=false
 endif
 
-ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER_MODULAR),y)
-XSERVER_XORG_SERVER_CONF_OPTS += -Dxorg=true
-XSERVER_XORG_SERVER_DEPENDENCIES += libpciaccess
-ifeq ($(BR2_PACKAGE_LIBDRM),y)
-XSERVER_XORG_SERVER_DEPENDENCIES += libdrm
-XSERVER_XORG_SERVER_CONF_OPTS += -Ddrm=true
+ifeq ($(BR2_PACKAGE_SYSTEMD_LOGIND)$(BR2_PACKAGE_DBUS),yy)
+XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=true
+XSERVER_XORG_SERVER_DEPENDENCIES += dbus
 else
-XSERVER_XORG_SERVER_CONF_OPTS += -Ddrm=false
-endif
-else
-XSERVER_XORG_SERVER_CONF_OPTS += -Dxorg=false
+XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=false
 endif
 
 ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
 XSERVER_XORG_SERVER_CONF_OPTS += -Dglx=true
 XSERVER_XORG_SERVER_DEPENDENCIES += libgl
 else
-XSERVER_XORG_SERVER_CONF_OPTS +=  -Dglx=false
+XSERVER_XORG_SERVER_CONF_OPTS += -Dglx=false
+endif
+
+ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER_MODULAR),y)
+# Modular X.org always selects libdrm
+XSERVER_XORG_SERVER_CONF_OPTS += -Dxorg=true -Ddrm=true -Ddri2=true
+XSERVER_XORG_SERVER_DEPENDENCIES += libdrm libpciaccess
+ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
+XSERVER_XORG_SERVER_CONF_OPTS += -Ddri1=true
+else
+XSERVER_XORG_SERVER_CONF_OPTS += -Ddri1=false
+endif
+ifeq ($(BR2_PACKAGE_XLIB_LIBXSHMFENCE),y)
+XSERVER_XORG_SERVER_DEPENDENCIES += xlib_libxshmfence
+XSERVER_XORG_SERVER_CONF_OPTS += -Ddri3=true
+ifeq ($(BR2_PACKAGE_HAS_LIBEGL)$(BR2_PACKAGE_HAS_LIBGL)$(BR2_PACKAGE_LIBEPOXY),yyy)
+XSERVER_XORG_SERVER_DEPENDENCIES += libepoxy
+XSERVER_XORG_SERVER_CONF_OPTS += -Dglamor=true
+else
+XSERVER_XORG_SERVER_CONF_OPTS += -Dglamor=false
+endif
+else
+XSERVER_XORG_SERVER_CONF_OPTS += -Ddri3=false -Dglamor=false
+endif
+else # kdrive
+XSERVER_XORG_SERVER_CONF_OPTS += \
+	-Dxorg=false \
+	-Ddrm=false \
+	-Ddri1=false \
+	-Ddri2=false \
+	-Ddri3=false \
+	-Dglamor=false
 endif
 
 # Optional packages
@@ -108,6 +134,8 @@ XSERVER_XORG_SERVER_CONF_OPTS += -Dudev_kms=true
 else
 XSERVER_XORG_SERVER_CONF_OPTS += -Dudev_kms=false
 endif
+else
+XSERVER_XORG_SERVER_CONF_OPTS += -Dudev=false -Dudev_kms=false
 endif
 
 ifeq ($(BR2_PACKAGE_FREETYPE),y)
@@ -121,26 +149,10 @@ else
 XSERVER_XORG_SERVER_CONF_OPTS += -Dlibunwind=false
 endif
 
-ifneq ($(BR2_PACKAGE_XLIB_LIBXVMC),y)
+ifeq ($(BR2_PACKAGE_XLIB_LIBXVMC),y)
+XSERVER_XORG_SERVER_CONF_OPTS += -Dxvmc=true
+else
 XSERVER_XORG_SERVER_CONF_OPTS += -Dxvmc=false
-endif
-
-ifeq ($(BR2_PACKAGE_XSERVER_XORG_SERVER_MODULAR),y)
-XSERVER_XORG_SERVER_CONF_OPTS += -Ddri2=true
-ifeq ($(BR2_PACKAGE_XLIB_LIBXSHMFENCE),y)
-XSERVER_XORG_SERVER_DEPENDENCIES += xlib_libxshmfence
-XSERVER_XORG_SERVER_CONF_OPTS += -Ddri3=true
-ifeq ($(BR2_PACKAGE_HAS_LIBEGL)$(BR2_PACKAGE_HAS_LIBGL)$(BR2_PACKAGE_LIBEPOXY),yyy)
-XSERVER_XORG_SERVER_DEPENDENCIES += libepoxy
-XSERVER_XORG_SERVER_CONF_OPTS += -Dglamor=true
-else
-XSERVER_XORG_SERVER_CONF_OPTS += -Dglamor=false
-endif
-else
-XSERVER_XORG_SERVER_CONF_OPTS += -Ddri3=false -Dglamor=false
-endif
-else
-XSERVER_XORG_SERVER_CONF_OPTS += -Ddri2=false -Ddri3=false -Dglamor=false
 endif
 
 ifeq ($(BR2_PACKAGE_XLIB_LIBXSCRNSAVER),y)
