@@ -143,20 +143,22 @@ config BR2_GCC_ENABLE_PGO
 	  the toolchain is used for large or repeated builds. The host
 	  compiler must be gcc.
 
-config BR2_GCC_ENABLE_PGO_LTO
-	bool "Also use link-time optimization (LTO)"
-	depends on BR2_GCC_ENABLE_PGO
+config BR2_GCC_ENABLE_LTO
+	bool "Optimize the compiler using link-time optimization (LTO)"
+	# -flto=auto
+	depends on BR2_HOST_GCC_AT_LEAST_10
 	help
-	  Build the real compiler with link-time optimization on top
-	  of the profile feedback, to make it a bit faster still.
+	  Build the final cross-compiler with link-time optimization, to
+	  make the compiler itself a bit faster. It can be combined with
+	  profile feedback (PGO).
 
-	  This makes building the toolchain slower again, and linking
-	  the compilers needs several GB of memory. The host gcc must
-	  have been built with LTO support.
+	  This makes building the toolchain slower, and linking the
+	  compilers needs several GB of memory. The host compiler must
+	  be gcc, built with LTO support.
 
 	  This only affects how the compiler itself is built. It does
 	  not enable LTO for target packages, see BR2_ENABLE_LTO for
 	  that.
 
-comment "Compiler PGO needs host gcc >= 10"
+comment "Compiler PGO and LTO need host gcc >= 10"
 	depends on !BR2_HOST_GCC_AT_LEAST_10

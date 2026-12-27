@@ -71,7 +71,7 @@ define HOST_GCC_FINAL_CONFIGURE_BUILD
 endef
 
 define HOST_GCC_FINAL_CONFIGURE_CMDS
-	$(call HOST_GCC_FINAL_CONFIGURE_BUILD,$(HOST_GCC_FINAL_SUBDIR),$(HOST_GCC_FINAL_PGO_USE_FLAGS))
+	$(call HOST_GCC_FINAL_CONFIGURE_BUILD,$(HOST_GCC_FINAL_SUBDIR),$(HOST_GCC_FINAL_OPT_FLAGS))
 endef
 
 # 'make profiledbootstrap' only works for native compilers, so do the
@@ -80,17 +80,10 @@ endef
 ifeq ($(BR2_GCC_ENABLE_PGO),y)
 # Same flags as gcc's own STAGEfeedback_CFLAGS. A mismatch only means the
 # profile of that function is ignored, so don't make it fatal.
-HOST_GCC_FINAL_PGO_USE_FLAGS = \
+HOST_GCC_FINAL_OPT_FLAGS += \
 	-fprofile-use \
 	-fprofile-reproducible=parallel-runs \
 	-Wno-error=coverage-mismatch
-
-# The instrumented compiler is not built with LTO: the profile is applied
-# before the LTO bytecode is written, so it matches anyway. Use fat objects
-# so that the archives work without the gcc-ar and gcc-ranlib wrappers.
-ifeq ($(BR2_GCC_ENABLE_PGO_LTO),y)
-HOST_GCC_FINAL_PGO_USE_FLAGS += -flto=auto -ffat-lto-objects
-endif
 
 # The profile data is not reliably part of the ccache hash.
 HOST_GCC_FINAL_MAKE_ENV += CCACHE_DISABLE=1
@@ -138,6 +131,13 @@ define HOST_GCC_FINAL_PGO_TRAIN
 endef
 HOST_GCC_FINAL_POST_CONFIGURE_HOOKS += HOST_GCC_FINAL_PGO_TRAIN
 endif # BR2_GCC_ENABLE_PGO
+
+# Use fat objects so that the archives work without the gcc-ar and gcc-ranlib
+# wrappers. With PGO, the instrumented compiler is not built with LTO: the
+# profile is applied before the LTO bytecode is written, so it matches anyway.
+ifeq ($(BR2_GCC_ENABLE_LTO),y)
+HOST_GCC_FINAL_OPT_FLAGS += -flto=auto -ffat-lto-objects
+endif
 
 # Languages supported by the cross-compiler
 GCC_FINAL_CROSS_LANGUAGES-y = c
