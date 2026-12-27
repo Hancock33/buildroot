@@ -11,8 +11,9 @@ LLVM_PROJECT_SOURCE = llvm-project-$(LLVM_PROJECT_VERSION).src.tar.xz
 
 # CCACHE_COMPILERCHECK value for host-clang, which has no toolchain wrapper to
 # set one. By default ccache uses the mtime, so rebuilding host-clang would
-# miss the whole cache. Use the version and the llvm/clang patches instead.
-TARGET_CLANG_CCACHE_CHECK := string:clang-$(LLVM_PROJECT_VERSION)-$(shell \
+# miss the whole cache. Use the version and the llvm/clang patches instead, and
+# the default target, so that a cache can be shared by several targets.
+TARGET_CLANG_CCACHE_CHECK := string:clang-$(LLVM_PROJECT_VERSION)-$(GNU_TARGET_NAME)-$(shell \
 	cat /dev/null $(sort $(wildcard \
 		$(foreach p,llvm clang,\
 			package/llvm-project/$(p)/*.patch \
