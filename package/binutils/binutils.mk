@@ -143,7 +143,7 @@ endif
 # Build the tools themselves with LTO. This is unrelated to --enable-lto
 # above, which is about handling LTO objects. Use fat objects, as libbfd and
 # libiberty are static libraries, also used by host-elf2flt.
-ifeq ($(BR2_BINUTILS_BUILD_LTO),y)
+ifeq ($(BR2_PACKAGE_HOST_BINUTILS_LTO),y)
 HOST_BINUTILS_LTO_FLAGS = -flto=auto -ffat-lto-objects
 HOST_BINUTILS_CONF_ENV += \
 	CFLAGS="$(HOST_CFLAGS) $(HOST_BINUTILS_LTO_FLAGS)" \

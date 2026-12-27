@@ -455,8 +455,8 @@ config BR2_CCACHE_USE_BASEDIR
 	  the section "COMPILING IN DIFFERENT DIRECTORIES" in the ccache
 	  manual for more information.
 
-config BR2_CCACHE_LTO
-	bool "Optimize ccache (LTO)"
+config BR2_PACKAGE_HOST_CCACHE_LTO
+	bool "Optimize host ccache using link-time optimization (LTO)"
 	help
 	  Build ccache with link-time optimization, to make it a bit
 	  faster. The host compiler must support LTO.
