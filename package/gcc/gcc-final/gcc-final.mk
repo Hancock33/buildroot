@@ -54,12 +54,13 @@ HOST_GCC_FINAL_PRE_CONFIGURE_HOOKS += HOST_GCC_CONFIGURE_SYMLINK
 #
 # $(1): build directory, relative to $(@D)
 # $(2): additional flags to build the compiler itself
+# $(3): additional flags to link the compiler itself
 define HOST_GCC_FINAL_CONFIGURE_BUILD
 	(cd $(@D)/$(1) && rm -rf config.cache; \
 		$(HOST_CONFIGURE_OPTS) \
 		CFLAGS="$(HOST_CFLAGS) $(2)" \
 		CXXFLAGS="$(HOST_CXXFLAGS) $(2)" \
-		LDFLAGS="$(HOST_LDFLAGS)" \
+		LDFLAGS="$(HOST_LDFLAGS) $(3)" \
 		$(HOST_GCC_FINAL_CONF_ENV) \
 		./configure \
 		--prefix="$(HOST_DIR)" \
@@ -104,12 +105,15 @@ HOST_GCC_FINAL_MAKE_ENV += CCACHE_DISABLE=1
 #
 # This is done at the configure step so that restarting a failed build does
 # not repeat the training.
+#
+# -fprofile-generate is also needed in LDFLAGS to get libgcov: not everything
+# is linked with CXXFLAGS, e.g. g++-mapper-server is not.
 define HOST_GCC_FINAL_PGO_TRAIN
 	@$(call MESSAGE,"Building instrumented compiler and collecting profile")
 	rm -rf $(@D)/build-pgo
 	mkdir -p $(@D)/build-pgo
 	ln -sf ../configure $(@D)/build-pgo/configure
-	$(call HOST_GCC_FINAL_CONFIGURE_BUILD,build-pgo,-fprofile-generate)
+	$(call HOST_GCC_FINAL_CONFIGURE_BUILD,build-pgo,-fprofile-generate,-fprofile-generate)
 	$(HOST_MAKE_ENV) $(HOST_GCC_FINAL_MAKE_ENV) $(HOST_GCC_FINAL_MAKE) \
 		$(HOST_GCC_FINAL_MAKE_OPTS) -C $(@D)/build-pgo
 	$(Q)for opt in -Os -O2 -O3; do \
