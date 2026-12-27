@@ -126,8 +126,8 @@ config BR2_GCC_ENABLE_GRAPHITE
 	  This option enables the graphite optimizations in the
 	  compiler.
 
-config BR2_GCC_ENABLE_PGO
-	bool "Optimize the compiler using profile feedback (PGO)"
+config BR2_PACKAGE_HOST_GCC_PGO
+	bool "Optimize the host cross-compiler using profile feedback (PGO)"
 	# -fprofile-reproducible
 	depends on BR2_HOST_GCC_AT_LEAST_10
 	help
@@ -143,8 +143,8 @@ config BR2_GCC_ENABLE_PGO
 	  the toolchain is used for large or repeated builds. The host
 	  compiler must be gcc.
 
-config BR2_GCC_ENABLE_LTO
-	bool "Optimize the compiler using link-time optimization (LTO)"
+config BR2_PACKAGE_HOST_GCC_LTO
+	bool "Optimize the host cross-compiler using link-time optimization (LTO)"
 	# -flto=auto
 	depends on BR2_HOST_GCC_AT_LEAST_10
 	help
@@ -160,5 +160,5 @@ config BR2_GCC_ENABLE_LTO
 	  not enable LTO for target packages, see BR2_ENABLE_LTO for
 	  that.
 
-comment "Compiler PGO and LTO need host gcc >= 10"
+comment "Host cross-compiler PGO and LTO need host gcc >= 10"
 	depends on !BR2_HOST_GCC_AT_LEAST_10

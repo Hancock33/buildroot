@@ -77,7 +77,7 @@ endef
 # 'make profiledbootstrap' only works for native compilers, so do the
 # equivalent by hand: build an instrumented compiler in build-pgo, train
 # it, then build the real compiler using the collected profile.
-ifeq ($(BR2_GCC_ENABLE_PGO),y)
+ifeq ($(BR2_PACKAGE_HOST_GCC_PGO),y)
 # Same flags as gcc's own STAGEfeedback_CFLAGS. A mismatch only means the
 # profile of that function is ignored, so don't make it fatal.
 HOST_GCC_FINAL_OPT_FLAGS += \
@@ -130,12 +130,12 @@ define HOST_GCC_FINAL_PGO_TRAIN
 	rm -rf $(@D)/build-pgo
 endef
 HOST_GCC_FINAL_POST_CONFIGURE_HOOKS += HOST_GCC_FINAL_PGO_TRAIN
-endif # BR2_GCC_ENABLE_PGO
+endif # BR2_PACKAGE_HOST_GCC_PGO
 
 # Use fat objects so that the archives work without the gcc-ar and gcc-ranlib
 # wrappers. With PGO, the instrumented compiler is not built with LTO: the
 # profile is applied before the LTO bytecode is written, so it matches anyway.
-ifeq ($(BR2_GCC_ENABLE_LTO),y)
+ifeq ($(BR2_PACKAGE_HOST_GCC_LTO),y)
 HOST_GCC_FINAL_OPT_FLAGS += -flto=auto -ffat-lto-objects
 endif
 
