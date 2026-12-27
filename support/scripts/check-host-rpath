@@ -35,6 +35,12 @@ main() {
 
 is_elf() {
     local f="${1}"
+    local magic
+
+    # Check the first bytes in the shell, to not run readelf on scripts
+    # and other files that are not ELF files.
+    { IFS= read -r -d '' -n 4 magic < "${f}"; } 2>/dev/null
+    [ "${magic}" = $'\x7fELF' ] || return 1
 
     readelf -l "${f}" 2>/dev/null \
     |grep -E 'Requesting program interpreter:' >/dev/null 2>&1

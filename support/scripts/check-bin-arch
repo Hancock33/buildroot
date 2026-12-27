@@ -71,6 +71,15 @@ while read f; do
 		continue
 	fi
 
+	# Only ELF files and static libraries have an architecture. Check the
+	# first bytes in the shell, to not run readelf on all other files.
+	magic=
+	{ LC_ALL=C IFS= read -r -d '' -n 4 magic < "${TARGET_DIR}/${f}"; } 2>/dev/null
+	case "${magic}" in
+	($'\x7fELF'|'!<ar'|'!<th') ;;
+	(*) continue ;;
+	esac
+
 	# Get architecture using readelf. We pipe through 'head -1' so
 	# that when the file is a static library (.a), we only take
 	# into account the architecture of the first object file.
