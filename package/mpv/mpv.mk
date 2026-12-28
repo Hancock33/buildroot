@@ -16,19 +16,27 @@ MPV_INSTALL_STAGING = YES
 
 # Some of these options need testing and/or tweaks
 MPV_CONF_OPTS = \
-	-Degl-android=disabled\
+	-Degl-android=disabled \
 	-Dcaca=disabled \
 	-Dcocoa=disabled \
 	-Dcoreaudio=disabled \
-	-Dcuda-hwaccel=disabled \
+	-Diconv=enabled \
+	-Djavascript=disabled \
+	-Dlibavdevice=enabled \
+	-Dmanpage-build=disabled \
 	-Dopensles=disabled \
 	-Drubberband=disabled \
+	-Dsixel=disabled \
+	-Dsndio=disabled \
+	-Dsubrandr=disabled \
 	-Duchardet=disabled \
 	-Dvapoursynth=disabled \
+	-Dzimg=disabled \
+	-Dzlib=enabled \
 	-Dsdl2-gamepad=disabled
 
 ifeq ($(BR2_REPRODUCIBLE),y)
-MPV_CONF_OPTS += -Dbuild-date=disabled
+MPV_CONF_OPTS += -Dbuild-date=false
 endif
 
 ifeq ($(BR2_STATIC_LIBS),y)
@@ -109,6 +117,22 @@ else
 MPV_CONF_OPTS += -Dcdda=disabled
 endif
 
+# libcurl
+ifeq ($(BR2_PACKAGE_LIBCURL),y)
+MPV_CONF_OPTS += -Dlibcurl=enabled
+MPV_DEPENDENCIES += libcurl
+else
+MPV_CONF_OPTS += -Dlibcurl=disabled
+endif
+
+# libdvdread (DVD-Audio)
+ifeq ($(BR2_PACKAGE_LIBDVDREAD),y)
+MPV_CONF_OPTS += -Ddvda=enabled
+MPV_DEPENDENCIES += libdvdread
+else
+MPV_CONF_OPTS += -Ddvda=disabled
+endif
+
 # libdvdnav
 ifeq ($(BR2_PACKAGE_LIBDVDNAV),y)
 MPV_CONF_OPTS += -Ddvdnav=enabled
@@ -148,6 +172,26 @@ else
 MPV_CONF_OPTS += -Dgl=disabled
 endif
 
+# EGL support
+ifeq ($(BR2_PACKAGE_HAS_LIBEGL),y)
+MPV_CONF_OPTS += -Degl=enabled
+MPV_DEPENDENCIES += libegl
+else
+MPV_CONF_OPTS += -Degl=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_HAS_LIBEGL)$(BR2_PACKAGE_WAYLAND),yy)
+MPV_CONF_OPTS += -Degl-wayland=enabled
+else
+MPV_CONF_OPTS += -Degl-wayland=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_HAS_LIBEGL)$(BR2_PACKAGE_XORG7),yy)
+MPV_CONF_OPTS += -Degl-x11=enabled
+else
+MPV_CONF_OPTS += -Degl-x11=disabled
+endif
+
 # pulseaudio support
 ifeq ($(BR2_PACKAGE_PULSEAUDIO),y)
 MPV_CONF_OPTS += -Dpulse=enabled
@@ -176,8 +220,22 @@ MPV_CONF_OPTS += -Dvaapi-drm=enabled
 else
 MPV_CONF_OPTS += -Dvaapi-drm=disabled
 endif
+ifeq ($(BR2_PACKAGE_WAYLAND),y)
+MPV_CONF_OPTS += -Dvaapi-wayland=enabled
 else
-MPV_CONF_OPTS += -Dvaapi=disabled -Dvaapi-drm=disabled
+MPV_CONF_OPTS += -Dvaapi-wayland=disabled
+endif
+ifeq ($(BR2_PACKAGE_XORG7),y)
+MPV_CONF_OPTS += -Dvaapi-x11=enabled
+else
+MPV_CONF_OPTS += -Dvaapi-x11=disabled
+endif
+else
+MPV_CONF_OPTS += \
+	-Dvaapi=disabled \
+	-Dvaapi-drm=disabled \
+	-Dvaapi-wayland=disabled \
+	-Dvaapi-x11=disabled
 endif
 
 # wayland support
@@ -207,8 +265,26 @@ MPV_DEPENDENCIES += xlib_libXv
 else
 MPV_CONF_OPTS += -Dxv=disabled
 endif
+# X11 clipboard
+ifeq ($(BR2_PACKAGE_XLIB_LIBXFIXES),y)
+MPV_CONF_OPTS += -Dx11-clipboard=enabled
+MPV_DEPENDENCIES += xlib_libXfixes
 else
-MPV_CONF_OPTS += -Dx11=disabled
+MPV_CONF_OPTS += -Dx11-clipboard=disabled
+endif
+# VDPAU
+ifeq ($(BR2_PACKAGE_LIBVDPAU),y)
+MPV_CONF_OPTS += -Dvdpau=enabled
+MPV_DEPENDENCIES += libvdpau
+else
+MPV_CONF_OPTS += -Dvdpau=disabled
+endif
+else
+MPV_CONF_OPTS += \
+	-Dvdpau=disabled \
+	-Dx11=disabled \
+	-Dx11-clipboard=disabled \
+	-Dxv=disabled
 endif
 
 ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
@@ -227,7 +303,7 @@ ifeq ($(BR2_PACKAGE_VULKAN_HEADERS)$(BR2_PACKAGE_VULKAN_LOADER),yy)
 MPV_CONF_OPTS += -Dvulkan=enabled
 MPV_DEPENDENCIES += vulkan-headers vulkan-loader
 else
-MPV_CONF_OPTS += -Dvulkan=disabled -Dvulkan-interop=disabled
+MPV_CONF_OPTS += -Dvulkan=disabled
 endif
 
 # batocera - add pipewire

@@ -16,7 +16,7 @@ LCMS2_INSTALL_STAGING = YES
 LCMS2_CONF_OPTS = -Dtests=disabled
 
 # tiff is only used by tificc sample
-LCMS2_CONF_OPTS = -Dtiff=disabled
+LCMS2_CONF_OPTS += -Dtiff=disabled
 
 ifeq ($(BR2_PACKAGE_JPEG),y)
 LCMS2_CONF_OPTS += -Djpeg=enabled

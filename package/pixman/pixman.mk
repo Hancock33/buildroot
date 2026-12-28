@@ -17,6 +17,7 @@ HOST_PIXMAN_DEPENDENCIES = host-pkgconf
 
 # don't build gtk based demos
 PIXMAN_CONF_OPTS = \
+	-Ddemos=disabled \
 	-Dloongson-mmi=disabled \
 	-Dvmx=disabled \
 	-Dmips-dspr2=disabled \
@@ -78,6 +79,13 @@ PIXMAN_CFLAGS = $(TARGET_CFLAGS)
 ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_101737),y)
 PIXMAN_CFLAGS += -O0
 endif
+
+HOST_PIXMAN_CONF_OPTS = \
+	-Ddemos=disabled \
+	-Dgtk=disabled \
+	-Dlibpng=disabled \
+	-Dopenmp=disabled \
+	-Dtests=disabled
 
 $(eval $(meson-package))
 $(eval $(host-meson-package))

@@ -21,6 +21,8 @@ UPOWER_DEPENDENCIES = \
 
 UPOWER_CONF_OPTS = \
 	-Dgtk-doc=false \
+	-Didevice=disabled \
+	-Dinstalled_tests=false \
 	-Dman=false \
 	-Dsystemdsystemunitdir=/usr/lib/systemd/system \
 	-Dudevhwdbdir=/lib/udev/hwdb.d \
@@ -31,6 +33,13 @@ UPOWER_CONF_OPTS += -Dintrospection=enabled
 UPOWER_DEPENDENCIES += gobject-introspection
 else
 UPOWER_CONF_OPTS += -Dintrospection=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_POLKIT),y)
+UPOWER_CONF_OPTS += -Dpolkit=enabled
+UPOWER_DEPENDENCIES += polkit
+else
+UPOWER_CONF_OPTS += -Dpolkit=disabled
 endif
 
 $(eval $(meson-package))

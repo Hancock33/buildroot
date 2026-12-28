@@ -18,18 +18,26 @@ FONTCONFIG_CPE_ID_VALID = YES
 
 HOST_FONTCONFIG_CONF_OPTS = \
 	-Dtests=disabled \
-	-Ddoc=disabled
+	-Ddoc=disabled \
+	-Dxml-backend=expat
 
 FONTCONFIG_CONF_OPTS = \
 	-Dcache-dir=/var/cache/fontconfig \
 	-Dtests=disabled \
-	-Ddoc=disabled
+	-Ddoc=disabled \
+	-Dxml-backend=expat
 
 FONTCONFIG_CFLAGS = $(TARGET_CFLAGS)
 
 # See: https://gitlab.freedesktop.org/fontconfig/fontconfig/-/issues/436
 ifeq ($(BR2_DEBUG_3),y)
 FONTCONFIG_CFLAGS += -g2
+endif
+
+ifeq ($(BR2_SYSTEM_ENABLE_NLS),y)
+FONTCONFIG_CONF_OPTS += -Dnls=enabled
+else
+FONTCONFIG_CONF_OPTS += -Dnls=disabled
 endif
 
 $(eval $(meson-package))

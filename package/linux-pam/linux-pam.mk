@@ -8,10 +8,16 @@ LINUX_PAM_VERSION = 1.7.4
 LINUX_PAM_SOURCE = Linux-PAM-$(LINUX_PAM_VERSION).tar.xz
 LINUX_PAM_SITE = https://github.com/linux-pam/linux-pam/releases/download/v$(LINUX_PAM_VERSION)
 LINUX_PAM_INSTALL_STAGING = YES
+# logind support needs systemd, which itself depends on linux-pam
 LINUX_PAM_CONF_OPTS = \
+	-Dlogind=disabled \
 	-Disadir=disabled \
 	-Dnis=disabled \
 	-Dpam_userdb=disabled \
+	-Deconf=disabled \
+	-Delogind=disabled \
+	-Dpwaccess=disabled \
+	-Dexamples=false \
 	-Ddocs=disabled
 LINUX_PAM_DEPENDENCIES = host-flex host-pkgconf \
 	$(if $(BR2_PACKAGE_LIBXCRYPT),libxcrypt) \
@@ -59,6 +65,12 @@ define LINUX_PAM_LASTLOG_PAMFILE_TWEAK
 endef
 else
 LINUX_PAM_CONF_OPTS += -Dpam_lastlog=disabled
+endif
+
+ifeq ($(BR2_SYSTEM_ENABLE_NLS),y)
+LINUX_PAM_CONF_OPTS += -Di18n=enabled
+else
+LINUX_PAM_CONF_OPTS += -Di18n=disabled
 endif
 
 # Install default pam config (deny everything except login)

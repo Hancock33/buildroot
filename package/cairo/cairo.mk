@@ -61,6 +61,7 @@ HOST_CAIRO_CONF_OPTS = \
 	-Dzlib=enabled \
 	-Dtests=disabled \
 	-Dglib=enabled \
+	-Dlzo=disabled \
 	-Dspectre=disabled \
 	-Dsymbol-lookup=disabled \
 	-Dgtk_doc=false

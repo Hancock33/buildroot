@@ -20,5 +20,11 @@ ORC_CONF_OPTS = \
 	-Dtests=disabled \
 	-Dtools=disabled
 
+HOST_ORC_CONF_OPTS = \
+	-Dbenchmarks=disabled \
+	-Dexamples=disabled \
+	-Dhotdoc=disabled \
+	-Dtests=disabled
+
 $(eval $(meson-package))
 $(eval $(host-meson-package))

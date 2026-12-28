@@ -35,6 +35,9 @@ GST1_PLUGINS_BAD_CONF_OPTS = \
 # Options which require currently unpackaged libraries
 GST1_PLUGINS_BAD_CONF_OPTS += \
 	-Daja=disabled \
+	-Daom=disabled \
+	-Dcodec2json=disabled \
+	-Dsrt=disabled \
 	-Dasio=disabled \
 	-Davtp=disabled \
 	-Dopensles=disabled \
@@ -136,6 +139,9 @@ endif
 # batocera
 ifeq ($(BR2_PACKAGE_LIBFREEAPTX),y)
 GST1_PLUGINS_BAD_DEPENDENCIES += libfreeaptx
+GST1_PLUGINS_BAD_CONF_OPTS += -Dopenaptx=enabled
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dopenaptx=disabled
 endif
 
 # batocera
@@ -590,6 +596,12 @@ endif
 ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_CURL),y)
 GST1_PLUGINS_BAD_CONF_OPTS += -Dcurl=enabled
 GST1_PLUGINS_BAD_DEPENDENCIES += libcurl
+ifeq ($(BR2_PACKAGE_LIBSSH2),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dcurl-ssh2=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += libssh2
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dcurl-ssh2=disabled
+endif
 else
 GST1_PLUGINS_BAD_CONF_OPTS += -Dcurl=disabled
 endif
@@ -886,5 +898,41 @@ endif
 
 # Use the following command to extract license info for plugins.
 # # find . -name 'plugin-*.xml' | xargs grep license
+
+# The following plugins have no Config.in option, tie them to their libraries
+ifeq ($(BR2_PACKAGE_PANGO),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Danalyticsoverlay=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += pango
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Danalyticsoverlay=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_LCMS2),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dcolormanagement=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += lcms2
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dcolormanagement=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_WAYLAND)$(BR2_PACKAGE_LIBGTK3_WAYLAND),yy)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dgtk3=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += libgtk3
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dgtk3=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_LIBOPENMPT),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dopenmpt=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += libopenmpt
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dopenmpt=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_TINYALSA),y)
+GST1_PLUGINS_BAD_CONF_OPTS += -Dtinyalsa=enabled
+GST1_PLUGINS_BAD_DEPENDENCIES += tinyalsa
+else
+GST1_PLUGINS_BAD_CONF_OPTS += -Dtinyalsa=disabled
+endif
 
 $(eval $(meson-package))

@@ -360,7 +360,12 @@ HOST_MESA3D_CONF_ENV = \
 	LLVM_CONFIG="$(HOST_DIR)/bin/llvm-config"
 
 HOST_MESA3D_CONF_OPTS = \
+	-Ddisplay-info=disabled \
 	-Dglvnd=disabled \
+	-Dlibunwind=disabled \
+	-Dlmsensors=disabled \
+	-Dvalgrind=disabled \
+	-Dzstd=disabled \
 	-Dgallium-drivers=$(subst $(space),$(comma),$(HOST_MESA3D_GALLIUM_DRIVERS-y)) \
 	-Dtools=$(subst $(space),$(comma),$(HOST_MESA3D_TOOLS)) \
 	-Dinstall-mesa-clc=true \

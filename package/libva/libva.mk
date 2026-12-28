@@ -23,6 +23,8 @@ LIBVA_CONF_OPTS += -Dwith_x11=yes
 ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
 LIBVA_DEPENDENCIES += libgl
 LIBVA_CONF_OPTS += -Dwith_glx=yes
+else
+LIBVA_CONF_OPTS += -Dwith_glx=no
 endif
 else
 LIBVA_CONF_OPTS += -Dwith_glx=no -Dwith_x11=no

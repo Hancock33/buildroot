@@ -26,8 +26,15 @@ else
 LIBPLACEBO_CONF_OPTS += -Dxxhash=disabled
 endif
 
-# batcoera - add the options below...
-LIBPLACEBO_CONF_OPTS = -Ddemos=false
+ifeq ($(BR2_PACKAGE_LIBUNWIND),y)
+LIBPLACEBO_CONF_OPTS += -Dunwind=enabled
+LIBPLACEBO_DEPENDENCIES += libunwind
+else
+LIBPLACEBO_CONF_OPTS += -Dunwind=disabled
+endif
+
+# batocera - add the options below...
+LIBPLACEBO_CONF_OPTS += -Ddemos=false
 
 # batocera - ass dolby vision reshaping support
 ifeq ($(BR2_PACKAGE_LIBDOVI),y)

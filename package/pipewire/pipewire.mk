@@ -22,6 +22,9 @@ PIPEWIRE_CONF_OPTS += \
 	-Daudiomixer=enabled \
 	-Daudioconvert=enabled \
 	-Dbluez5-codec-lc3plus=disabled \
+	-Dbluez5-codec-ldac-dec=disabled \
+	-Debur128=disabled \
+	-Donnxruntime=disabled \
 	-Dcontrol=enabled \
 	-Daudiotestsrc=enabled \
 	-Dsupport=enabled \
@@ -79,12 +82,14 @@ endif
 ifeq ($(BR2_PACKAGE_SYSTEMD),y)
 PIPEWIRE_CONF_OPTS += \
 	-Dlibsystemd=enabled \
+	-Dlogind=enabled \
 	-Dsystemd-system-service=enabled \
 	-Dsystemd-user-service=enabled
 PIPEWIRE_DEPENDENCIES += systemd
 else
 PIPEWIRE_CONF_OPTS += \
 	-Dlibsystemd=disabled \
+	-Dlogind=disabled \
 	-Dsystemd-system-service=disabled \
 	-Dsystemd-user-service=disabled
 endif
@@ -304,6 +309,20 @@ PIPEWIRE_CONF_OPTS += -Dselinux=enabled
 PIPEWIRE_DEPENDENCIES += libselinux
 else
 PIPEWIRE_CONF_OPTS += -Dselinux=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_FFTW_SINGLE),y)
+PIPEWIRE_CONF_OPTS += -Dfftw=enabled
+PIPEWIRE_DEPENDENCIES += fftw-single
+else
+PIPEWIRE_CONF_OPTS += -Dfftw=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_SPANDSP),y)
+PIPEWIRE_CONF_OPTS += -Dbluez5-plc-spandsp=enabled
+PIPEWIRE_DEPENDENCIES += spandsp
+else
+PIPEWIRE_CONF_OPTS += -Dbluez5-plc-spandsp=disabled
 endif
 
 define PIPEWIRE_USERS

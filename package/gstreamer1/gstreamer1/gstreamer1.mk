@@ -27,6 +27,10 @@ GSTREAMER1_CONF_OPTS = \
 	-Doption-parsing=$(if $(BR2_PACKAGE_GSTREAMER1_PARSE),true,false) \
 	-Dgst_debug=$(if $(BR2_PACKAGE_GSTREAMER1_GST_DEBUG),true,false) \
 	-Dgst_parse=true \
+	-Dbash-completion=disabled \
+	-Dptp-helper=disabled \
+	-Dlibunwind=$(if $(BR2_PACKAGE_LIBUNWIND),enabled,disabled) \
+	-Dlibdw=$(if $(BR2_PACKAGE_ELFUTILS),enabled,disabled) \
 	-Dregistry=$(if $(BR2_PACKAGE_GSTREAMER1_PLUGIN_REGISTRY),true,false) \
 	-Ddoc=disabled
 
@@ -35,6 +39,7 @@ GSTREAMER1_DEPENDENCIES = \
 	host-flex \
 	host-pkgconf \
 	libglib2 \
+	$(if $(BR2_PACKAGE_ELFUTILS),elfutils) \
 	$(if $(BR2_PACKAGE_LIBUNWIND),libunwind) \
 	$(if $(BR2_PACKAGE_VALGRIND),valgrind) \
 	$(TARGET_NLS_DEPENDENCIES)

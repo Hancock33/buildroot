@@ -23,5 +23,8 @@ DBUS_PYTHON_CONF_ENV = \
 	_PYTHON_SYSCONFIGDATA_NAME=$(PKG_PYTHON_SYSCONFIGDATA_NAME) \
 	PYTHONPATH=$(PYTHON3_PATH)
 
+DBUS_PYTHON_CONF_OPTS = -Dtests=disabled
+HOST_DBUS_PYTHON_CONF_OPTS = -Dtests=disabled
+
 $(eval $(meson-package))
 $(eval $(host-meson-package))

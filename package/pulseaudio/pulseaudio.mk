@@ -13,6 +13,12 @@ PULSEAUDIO_LICENSE_FILES = LICENSE GPL LGPL
 PULSEAUDIO_CPE_ID_VENDOR = pulseaudio
 PULSEAUDIO_SELINUX_MODULES = pulseaudio xdg
 PULSEAUDIO_CONF_OPTS = \
+	-Dasyncns=disabled \
+	-Dbluez5-gstreamer=disabled \
+	-Delogind=disabled \
+	-Dglib=enabled \
+	-Dgstreamer=disabled \
+	-Dtcpwrap=disabled \
 	-Ddoxygen=false \
 	-Dlegacy-database-entry-format=false \
 	-Dman=false \
@@ -147,6 +153,7 @@ endif
 
 ifeq ($(BR2_PACKAGE_LIBXCB)$(BR2_PACKAGE_XLIB_LIBSM)$(BR2_PACKAGE_XLIB_LIBXTST),yyy)
 PULSEAUDIO_DEPENDENCIES += libxcb xlib_libSM xlib_libXtst
+PULSEAUDIO_CONF_OPTS += -Dx11=enabled
 
 # .desktop file generation needs nls support, so fake it for !locale builds
 # https://bugs.freedesktop.org/show_bug.cgi?id=54658

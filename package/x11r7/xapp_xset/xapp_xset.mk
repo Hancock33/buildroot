@@ -11,4 +11,6 @@ XAPP_XSET_LICENSE = MIT
 XAPP_XSET_LICENSE_FILES = COPYING
 XAPP_XSET_DEPENDENCIES = xlib_libXmu
 
+XAPP_XSET_CONF_OPTS = -Dfontcache=disabled -Dxf86misc=disabled
+
 $(eval $(meson-package))

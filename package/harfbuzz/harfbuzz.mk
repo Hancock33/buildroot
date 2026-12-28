@@ -12,6 +12,8 @@ HARFBUZZ_LICENSE_FILES = COPYING
 HARFBUZZ_CPE_ID_VALID = YES
 HARFBUZZ_INSTALL_STAGING = YES
 HARFBUZZ_CONF_OPTS = \
+	-Dchafa=disabled \
+	-Dgpu_demo=disabled \
 	-Dgdi=disabled \
 	-Ddirectwrite=disabled \
 	-Dcoretext=disabled \
@@ -26,8 +28,14 @@ HARFBUZZ_CONF_OPTS = \
 HOST_HARFBUZZ_DEPENDENCIES = \
 	host-cairo \
 	host-freetype \
-	host-libglib2
+	host-libglib2 \
+	host-libpng \
+	host-zlib
 HOST_HARFBUZZ_CONF_OPTS = \
+	-Dchafa=disabled \
+	-Dgpu_demo=disabled \
+	-Dpng=enabled \
+	-Dzlib=enabled \
 	-Dglib=enabled \
 	-Dgobject=disabled \
 	-Dcairo=enabled \
@@ -89,6 +97,20 @@ HARFBUZZ_DEPENDENCIES += icu
 HARFBUZZ_CONF_OPTS += -Dicu=enabled
 else
 HARFBUZZ_CONF_OPTS += -Dicu=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_LIBPNG),y)
+HARFBUZZ_CONF_OPTS += -Dpng=enabled
+HARFBUZZ_DEPENDENCIES += libpng
+else
+HARFBUZZ_CONF_OPTS += -Dpng=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_ZLIB),y)
+HARFBUZZ_CONF_OPTS += -Dzlib=enabled
+HARFBUZZ_DEPENDENCIES += zlib
+else
+HARFBUZZ_CONF_OPTS += -Dzlib=disabled
 endif
 
 ifeq ($(BR2_TOOLCHAIN_HAS_THREADS),)

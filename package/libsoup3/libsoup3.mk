@@ -25,6 +25,9 @@ LIBSOUP3_DEPENDENCIES = \
 LIBSOUP3_LDFLAGS = $(TARGET_LDFLAGS) $(TARGET_NLS_LIBS)
 
 LIBSOUP3_CONF_OPTS = \
+	-Dautobahn=disabled \
+	-Ddocs=disabled \
+	-Dpkcs11_tests=disabled \
 	-Dntlm=disabled \
 	-Dsysprof=disabled \
 	-Dtests=false \

@@ -38,6 +38,10 @@ LIBGLIB2_BOOTSTRAP_DEPENDENCIES = \
 	$(TARGET_NLS_DEPENDENCIES)
 
 LIBGLIB2_BOOTSTRAP_CONF_OPTS = \
+	-Ddtrace=disabled \
+	-Dman-pages=disabled \
+	-Dsysprof=disabled \
+	-Dsystemtap=disabled \
 	-Dglib_debug=disabled \
 	-Dlibelf=disabled \
 	-Dgio_module_dir=/usr/lib/gio/modules \
@@ -64,12 +68,13 @@ HOST_LIBGLIB2_BOOTSTRAP_DEPENDENCIES = \
 	host-zlib
 
 HOST_LIBGLIB2_BOOTSTRAP_CONF_OPTS = \
-	-Ddtrace=false \
+	-Ddtrace=disabled \
 	-Dglib_debug=disabled \
 	-Dintrospection=disabled \
 	-Dlibelf=disabled \
+	-Dman-pages=disabled \
 	-Dselinux=disabled \
-	-Dsystemtap=false \
+	-Dsystemtap=disabled \
 	-Dxattr=false \
 	-Dtests=false \
 	-Doss_fuzz=disabled \

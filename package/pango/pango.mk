@@ -13,8 +13,20 @@ PANGO_LICENSE = LGPL-2.0+
 PANGO_LICENSE_FILES = COPYING
 PANGO_CPE_ID_VENDOR = gnome
 
-PANGO_CONF_OPTS = -Dfontconfig=enabled
-HOST_PANGO_CONF_OPTS = -Dfontconfig=enabled -Dintrospection=disabled
+PANGO_CONF_OPTS = \
+	-Dbuild-examples=false \
+	-Dbuild-testsuite=false \
+	-Dfontconfig=enabled \
+	-Dfreetype=enabled \
+	-Dlibthai=disabled
+HOST_PANGO_CONF_OPTS = \
+	-Dbuild-examples=false \
+	-Dbuild-testsuite=false \
+	-Dfontconfig=enabled \
+	-Dfreetype=enabled \
+	-Dintrospection=disabled \
+	-Dlibthai=disabled \
+	-Dxft=disabled
 
 PANGO_DEPENDENCIES = \
 	$(TARGET_NLS_DEPENDENCIES) \
@@ -46,7 +58,10 @@ PANGO_DEPENDENCIES += xlib_libX11
 endif
 
 ifeq ($(BR2_PACKAGE_XLIB_LIBXFT)$(BR2_PACKAGE_XLIB_LIBXRENDER),yy)
+PANGO_CONF_OPTS += -Dxft=enabled
 PANGO_DEPENDENCIES += xlib_libXft xlib_libXrender
+else
+PANGO_CONF_OPTS += -Dxft=disabled
 endif
 
 $(eval $(meson-package))

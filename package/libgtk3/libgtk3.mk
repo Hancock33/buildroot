@@ -17,6 +17,8 @@ LIBGTK3_INSTALL_STAGING = YES
 LIBGTK3_DEPENDENCIES = host-pkgconf host-libgtk3 at-spi2-core libglib2 cairo pango \
 	gdk-pixbuf libepoxy $(TARGET_NLS_DEPENDENCIES)
 
+LIBGTK3_CONF_OPTS = -Dcolord=no
+
 ifeq ($(BR2_PACKAGE_LIBGTK3_X11),y)
 LIBGTK3_DEPENDENCIES += fontconfig xlib_libX11 xlib_libXext xlib_libXrandr xlib_libXrender xlib_libXi
 LIBGTK3_CONF_OPTS += -Dx11_backend=true

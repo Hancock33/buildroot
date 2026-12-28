@@ -23,11 +23,12 @@ LIBGLIB2_CFLAGS += -marm
 endif
 
 HOST_LIBGLIB2_CONF_OPTS = \
-	-Ddtrace=false \
+	-Ddtrace=disabled \
 	-Dglib_debug=disabled \
 	-Dlibelf=disabled \
+	-Dman-pages=disabled \
 	-Dselinux=disabled \
-	-Dsystemtap=false \
+	-Dsystemtap=disabled \
 	-Dxattr=false \
 	-Dtests=false \
 	-Doss_fuzz=disabled \
@@ -57,6 +58,9 @@ endif
 # ${libdir} would be prefixed by the sysroot by pkg-config, causing a
 # bogus installation path once combined with $(DESTDIR).
 LIBGLIB2_CONF_OPTS = \
+	-Ddtrace=disabled \
+	-Dman-pages=disabled \
+	-Dsystemtap=disabled \
 	-Dglib_debug=disabled \
 	-Dlibelf=disabled \
 	-Dgio_module_dir=/usr/lib/gio/modules \

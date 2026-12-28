@@ -287,4 +287,18 @@ else
 GST1_PLUGINS_BASE_CONF_OPTS += -Dvorbis=disabled
 endif
 
+ifeq ($(BR2_PACKAGE_LIBDRM),y)
+GST1_PLUGINS_BASE_CONF_OPTS += -Ddrm=enabled
+GST1_PLUGINS_BASE_DEPENDENCIES += libdrm
+else
+GST1_PLUGINS_BASE_CONF_OPTS += -Ddrm=disabled
+endif
+
+ifeq ($(BR2_PACKAGE_XORG7)$(BR2_PACKAGE_XLIB_LIBXI),yy)
+GST1_PLUGINS_BASE_CONF_OPTS += -Dxi=enabled
+GST1_PLUGINS_BASE_DEPENDENCIES += xlib_libXi
+else
+GST1_PLUGINS_BASE_CONF_OPTS += -Dxi=disabled
+endif
+
 $(eval $(meson-package))

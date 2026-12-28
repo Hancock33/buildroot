@@ -56,7 +56,10 @@ GOBJECT_INTROSPECTION_CONF_OPTS = \
 	-Dcairo=disabled \
 	-Dtests=false
 
-HOST_GOBJECT_INTROSPECTION_CONF_OPTS = -Dtests=false
+HOST_GOBJECT_INTROSPECTION_CONF_OPTS = \
+	-Dcairo=disabled \
+	-Ddoctool=disabled \
+	-Dtests=false
 
 # GI_SCANNER_DISABLE_CACHE=1 prevents g-ir-scanner from writing cache data to ${HOME}
 GOBJECT_INTROSPECTION_CONF_ENV = \

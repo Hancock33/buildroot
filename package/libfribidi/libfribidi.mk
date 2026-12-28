@@ -15,7 +15,7 @@ LIBFRIBIDI_INSTALL_STAGING = YES
 LIBFRIBIDI_DEPENDENCIES = host-pkgconf
 
 LIBFRIBIDI_CONF_OPTS += -Ddocs=false -Dtests=false
-HOSR_LIBFRIBIDI_CONF_OPTS += -Ddocs=false -Dtests=false
+HOST_LIBFRIBIDI_CONF_OPTS += -Ddocs=false -Dtests=false
 
 $(eval $(meson-package))
 $(eval $(host-meson-package))

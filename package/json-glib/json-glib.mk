@@ -14,7 +14,7 @@ JSON_GLIB_LICENSE_FILES = LICENSES/CC0-1.0.txt \
 	LICENSES/MIT.txt \
 	COPYING
 JSON_GLIB_INSTALL_STAGING = YES
-JSON_GLIB_CONF_OPTS = -Dgtk_doc=disabled -Dtests=false
+JSON_GLIB_CONF_OPTS = -Ddocumentation=disabled -Dtests=false
 
 JSON_GLIB_DEPENDENCIES = \
 	$(TARGET_NLS_DEPENDENCIES) \
@@ -26,7 +26,7 @@ HOST_JSON_GLIB_DEPENDENCIES = \
 	host-libglib2
 
 HOST_JSON_GLIB_CONF_OPTS = \
-	-Dgtk_doc=disabled \
+	-Ddocumentation=disabled \
 	-Dtests=false \
 	-Dintrospection=disabled
 
