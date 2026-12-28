@@ -1,0 +1,21 @@
+Subject: [PATCH] cmake: set prefix in the pkg-config files
+
+The CMake build writes an empty prefix to libplist-2.0.pc and
+libplist++-2.0.pc, so libdir and includedir are /lib and /include
+whatever CMAKE_INSTALL_PREFIX is. Use the install prefix, as the
+autotools build does.
+
+Upstream: N/A, not submitted yet
+
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -316,7 +316,7 @@
+ )
+ 
+ set(PACKAGE_NAME libplist)
+-set(prefix "")
++set(prefix "${CMAKE_INSTALL_PREFIX}")
+ set(exec_prefix "\${prefix}")
+ set(libdir "\${prefix}/lib")
+ set(includedir "\${prefix}/include")

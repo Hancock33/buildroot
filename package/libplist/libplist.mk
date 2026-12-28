@@ -14,8 +14,12 @@ LIBPLIST_CPE_ID_VENDOR = libimobiledevice
 
 # Disable building Python bindings, because it requires host-cython, which
 # is not packaged in Buildroot at all.
-LIBPLIST_CONF_OPTS = --without-cython
-HOST_LIBPLIST_CONF_OPTS = --without-cython
+LIBPLIST_CONF_OPTS = \
+	-DBUILD_CYTHON=OFF \
+	-DBUILD_STATIC_LIBS=$(if $(BR2_SHARED_LIBS),OFF,ON)
+HOST_LIBPLIST_CONF_OPTS = \
+	-DBUILD_CYTHON=OFF \
+	-DBUILD_STATIC_LIBS=OFF
 
-$(eval $(autotools-package))
-$(eval $(host-autotools-package))
+$(eval $(cmake-package))
+$(eval $(host-cmake-package))
