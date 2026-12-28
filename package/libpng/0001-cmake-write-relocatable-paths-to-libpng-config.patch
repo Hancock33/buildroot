@@ -1,0 +1,26 @@
+Subject: [PATCH] cmake: write relocatable paths to libpng-config
+
+The CMake build writes absolute libdir and includedir paths to
+libpng-config and libpng.pc. Buildroot only rewrites prefix and
+exec_prefix in the config scripts, so libpng-config would return
+/usr/include and /usr/lib from the build machine. Define both relative
+to the prefix, as the autotools build does.
+
+Upstream: N/A, not submitted yet
+
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1093,9 +1093,9 @@
+ # outside of a UNIX look-alike.
+ if(NOT WIN32 OR CYGWIN OR MINGW)
+   set(prefix "${CMAKE_INSTALL_PREFIX}")
+-  set(exec_prefix "${CMAKE_INSTALL_PREFIX}")
+-  set(libdir "${CMAKE_INSTALL_FULL_LIBDIR}")
+-  set(includedir "${CMAKE_INSTALL_FULL_INCLUDEDIR}")
++  set(exec_prefix "\${prefix}")
++  set(libdir "\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}")
++  set(includedir "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
+   set(LIBS "-lz -lm")
+   configure_file("${CMAKE_CURRENT_SOURCE_DIR}/libpng.pc.in"
+                  "${CMAKE_CURRENT_BINARY_DIR}/libpng${PNGLIB_ABI_VERSION}.pc"
