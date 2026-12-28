@@ -12,10 +12,7 @@ TSLIB_LICENSE_FILES = COPYING
 
 TSLIB_INSTALL_STAGING = YES
 
-# Only export the public API, as the autotools build does
-TSLIB_CONF_OPTS = \
-	-DCMAKE_C_VISIBILITY_PRESET=hidden \
-	-Dwith-sdl=OFF
+TSLIB_CONF_OPTS = -Dwith-sdl=OFF
 
 ifeq ($(BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_6),y)
 TSLIB_CONF_OPTS += -DENABLE_TOOLS=ON
