@@ -12,159 +12,161 @@ LIBARCHIVE_LICENSE = BSD-2-Clause, BSD-3-Clause, CC0-1.0, OpenSSL, Apache-2.0
 LIBARCHIVE_LICENSE_FILES = COPYING
 LIBARCHIVE_CPE_ID_VENDOR = libarchive
 
+# LZO support would make the library GPL, so leave it off
+LIBARCHIVE_DEPENDENCIES = host-pkgconf
+LIBARCHIVE_CONF_OPTS = \
+	-DENABLE_CAT_SHARED=$(if $(BR2_STATIC_LIBS),OFF,ON) \
+	-DENABLE_CPIO_SHARED=$(if $(BR2_STATIC_LIBS),OFF,ON) \
+	-DENABLE_LZO=OFF \
+	-DENABLE_TAR_SHARED=$(if $(BR2_STATIC_LIBS),OFF,ON) \
+	-DENABLE_TEST=OFF \
+	-DENABLE_UNZIP_SHARED=$(if $(BR2_STATIC_LIBS),OFF,ON) \
+	-DENABLE_WERROR=OFF
+
 ifeq ($(BR2_PACKAGE_LIBARCHIVE_BSDTAR),y)
-ifeq ($(BR2_STATIC_LIBS),y)
-LIBARCHIVE_CONF_OPTS += --enable-bsdtar=static
+LIBARCHIVE_CONF_OPTS += -DENABLE_TAR=ON
 else
-LIBARCHIVE_CONF_OPTS += --enable-bsdtar=shared
-endif
-else
-LIBARCHIVE_CONF_OPTS += --disable-bsdtar
+LIBARCHIVE_CONF_OPTS += -DENABLE_TAR=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_LIBARCHIVE_BSDCPIO),y)
-ifeq ($(BR2_STATIC_LIBS),y)
-LIBARCHIVE_CONF_OPTS += --enable-bsdcpio=static
+LIBARCHIVE_CONF_OPTS += -DENABLE_CPIO=ON
 else
-LIBARCHIVE_CONF_OPTS += --enable-bsdcpio=shared
-endif
-else
-LIBARCHIVE_CONF_OPTS += --disable-bsdcpio
+LIBARCHIVE_CONF_OPTS += -DENABLE_CPIO=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_LIBARCHIVE_BSDCAT),y)
-ifeq ($(BR2_STATIC_LIBS),y)
-LIBARCHIVE_CONF_OPTS += --enable-bsdcat=static
+LIBARCHIVE_CONF_OPTS += -DENABLE_CAT=ON
 else
-LIBARCHIVE_CONF_OPTS += --enable-bsdcat=shared
-endif
-else
-LIBARCHIVE_CONF_OPTS += --disable-bsdcat
+LIBARCHIVE_CONF_OPTS += -DENABLE_CAT=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_LIBARCHIVE_BSDUNZIP),y)
-ifeq ($(BR2_STATIC_LIBS),y)
-LIBARCHIVE_CONF_OPTS += --enable-bsdunzip=static
+LIBARCHIVE_CONF_OPTS += -DENABLE_UNZIP=ON
 else
-LIBARCHIVE_CONF_OPTS += --enable-bsdunzip=shared
-endif
-else
-LIBARCHIVE_CONF_OPTS += --disable-bsdunzip
+LIBARCHIVE_CONF_OPTS += -DENABLE_UNZIP=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_ACL),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_ACL=ON
 LIBARCHIVE_DEPENDENCIES += acl
 else
-LIBARCHIVE_CONF_OPTS += --disable-acl
+LIBARCHIVE_CONF_OPTS += -DENABLE_ACL=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_ATTR),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_XATTR=ON
 LIBARCHIVE_DEPENDENCIES += attr
 else
-LIBARCHIVE_CONF_OPTS += --disable-xattr
+LIBARCHIVE_CONF_OPTS += -DENABLE_XATTR=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_BZIP2),y)
-LIBARCHIVE_CONF_OPTS += --with-bz2lib
+LIBARCHIVE_CONF_OPTS += -DENABLE_BZip2=ON
 LIBARCHIVE_DEPENDENCIES += bzip2
 else
-LIBARCHIVE_CONF_OPTS += --without-bz2lib
+LIBARCHIVE_CONF_OPTS += -DENABLE_BZip2=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_EXPAT),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_EXPAT=ON
 LIBARCHIVE_DEPENDENCIES += expat
 else
-LIBARCHIVE_CONF_OPTS += --without-expat
+LIBARCHIVE_CONF_OPTS += -DENABLE_EXPAT=OFF
+endif
+
+ifeq ($(BR2_PACKAGE_LIBB2),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_LIBB2=ON
+LIBARCHIVE_DEPENDENCIES += libb2
+else
+LIBARCHIVE_CONF_OPTS += -DENABLE_LIBB2=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_LIBICONV),y)
 LIBARCHIVE_DEPENDENCIES += libiconv
-else
-LIBARCHIVE_CONF_OPTS += --without-libiconv-prefix
 endif
 
 ifeq ($(BR2_PACKAGE_LIBXML2),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_LIBXML2=ON
 LIBARCHIVE_DEPENDENCIES += libxml2
-LIBARCHIVE_CONF_ENV += XML2_CONFIG=$(STAGING_DIR)/usr/bin/xml2-config
 else
-LIBARCHIVE_CONF_OPTS += --without-xml2
+LIBARCHIVE_CONF_OPTS += -DENABLE_LIBXML2=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_LZ4),y)
-LIBARCHIVE_CONF_OPTS += --with-lz4
+LIBARCHIVE_CONF_OPTS += -DENABLE_LZ4=ON
 LIBARCHIVE_DEPENDENCIES += lz4
 else
-LIBARCHIVE_CONF_OPTS += --without-lz4
-endif
-
-ifeq ($(BR2_PACKAGE_LZO),y)
-LIBARCHIVE_DEPENDENCIES += lzo
-else
-LIBARCHIVE_CONF_OPTS += --without-lzo2
+LIBARCHIVE_CONF_OPTS += -DENABLE_LZ4=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_MBEDTLS),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_MBEDTLS=ON
 LIBARCHIVE_DEPENDENCIES += mbedtls
-LIBARCHIVE_CONF_OPTS += --with-mbedtls
 else
-LIBARCHIVE_CONF_OPTS += --without-mbedtls
+LIBARCHIVE_CONF_OPTS += -DENABLE_MBEDTLS=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_NETTLE),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_NETTLE=ON
 LIBARCHIVE_DEPENDENCIES += nettle
-LIBARCHIVE_CONF_OPTS += --with-nettle
 else
-LIBARCHIVE_CONF_OPTS += --without-nettle
+LIBARCHIVE_CONF_OPTS += -DENABLE_NETTLE=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_OPENSSL),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_OPENSSL=ON
 LIBARCHIVE_DEPENDENCIES += openssl
 else
-LIBARCHIVE_CONF_OPTS += --without-openssl
+LIBARCHIVE_CONF_OPTS += -DENABLE_OPENSSL=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_ZLIB),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_ZLIB=ON
 LIBARCHIVE_DEPENDENCIES += zlib
 else
-LIBARCHIVE_CONF_OPTS += --without-zlib
+LIBARCHIVE_CONF_OPTS += -DENABLE_ZLIB=OFF
 endif
 
 # libarchive requires LZMA with thread support in the toolchain
 ifeq ($(BR2_TOOLCHAIN_HAS_THREADS)$(BR2_PACKAGE_XZ),yy)
+LIBARCHIVE_CONF_OPTS += -DENABLE_LZMA=ON
 LIBARCHIVE_DEPENDENCIES += xz
-LIBARCHIVE_CONF_OPTS += --with-lzma
 else
-LIBARCHIVE_CONF_OPTS += --without-lzma
+LIBARCHIVE_CONF_OPTS += -DENABLE_LZMA=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_ZSTD),y)
+LIBARCHIVE_CONF_OPTS += -DENABLE_ZSTD=ON
 LIBARCHIVE_DEPENDENCIES += zstd
-LIBARCHIVE_CONF_OPTS += --with-zstd
 else
-LIBARCHIVE_CONF_OPTS += --without-zstd
+LIBARCHIVE_CONF_OPTS += -DENABLE_ZSTD=OFF
 endif
 
-# The only user of host-libarchive needs zlib support
-HOST_LIBARCHIVE_DEPENDENCIES = host-zlib
-# needed for autoreconf
-HOST_LIBARCHIVE_DEPENDENCIES += host-pkgconf
+# The users of host-libarchive only need zlib support
+HOST_LIBARCHIVE_DEPENDENCIES = host-pkgconf host-zlib
 HOST_LIBARCHIVE_CONF_OPTS = \
-	--disable-bsdtar \
-	--disable-bsdcpio \
-	--disable-bsdcat \
-	--disable-acl \
-	--disable-xattr \
-	--without-bz2lib \
-	--without-expat \
-	--without-libiconv-prefix \
-	--without-xml2 \
-	--without-lz4 \
-	--without-lzo2 \
-	--without-mbedtls \
-	--without-nettle \
-	--without-openssl \
-	--without-lzma \
-	--without-zstd
+	-DENABLE_ACL=OFF \
+	-DENABLE_BZip2=OFF \
+	-DENABLE_CAT=OFF \
+	-DENABLE_CPIO=OFF \
+	-DENABLE_EXPAT=OFF \
+	-DENABLE_LIBB2=OFF \
+	-DENABLE_LIBXML2=OFF \
+	-DENABLE_LZ4=OFF \
+	-DENABLE_LZMA=OFF \
+	-DENABLE_LZO=OFF \
+	-DENABLE_MBEDTLS=OFF \
+	-DENABLE_MD=OFF \
+	-DENABLE_NETTLE=OFF \
+	-DENABLE_OPENSSL=OFF \
+	-DENABLE_TAR=OFF \
+	-DENABLE_TEST=OFF \
+	-DENABLE_UNZIP=OFF \
+	-DENABLE_WERROR=OFF \
+	-DENABLE_XATTR=OFF \
+	-DENABLE_ZLIB=ON \
+	-DENABLE_ZSTD=OFF
 
-$(eval $(autotools-package))
-$(eval $(host-autotools-package))
+$(eval $(cmake-package))
+$(eval $(host-cmake-package))
