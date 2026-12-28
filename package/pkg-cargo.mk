@@ -53,6 +53,18 @@ PKG_CARGO_ENV = \
 	CARGO_HOST_RUSTFLAGS="$(addprefix -C link-args=,$(HOST_LDFLAGS))" \
 	CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_LINKER=$(notdir $(TARGET_CROSS))gcc
 
+# rustc does not go through the toolchain wrapper, so it has to be told
+# which CPU to generate code for. On x86, LLVM uses the same CPU names as
+# gcc -march. Skip CPUs without SSE2, which the i686 target requires.
+#
+# Packages that set CARGO_TARGET_<target>_RUSTFLAGS in <pkg>_CARGO_ENV
+# replace the value below, so they must include $(PKG_CARGO_RUSTFLAGS).
+ifeq ($(BR2_X86_CPU_HAS_SSE2),y)
+PKG_CARGO_RUSTFLAGS = -C target-cpu=$(GCC_TARGET_ARCH)
+PKG_CARGO_ENV += \
+	CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_RUSTFLAGS="$(PKG_CARGO_RUSTFLAGS)"
+endif
+
 # We always set both CARGO_PROFILE_DEV and CARGO_PROFILE_RELEASE
 # as we are unable to select a build profile using the environment.
 #

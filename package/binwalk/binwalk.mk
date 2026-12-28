@@ -15,7 +15,7 @@ HOST_BINWALK_DEPENDENCIES = host-bzip2 host-fontconfig host-pkgconf host-xz
 # demand static .a archives for liblzma, libfontconfig, and libfreetype.
 ifeq ($(BR2_TOOLCHAIN_USES_MUSL):$(BR2_SHARED_LIBS),y:y)
 BINWALK_CARGO_ENV += \
-	CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_RUSTFLAGS="-C target-feature=-crt-static"
+	CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_RUSTFLAGS="$(PKG_CARGO_RUSTFLAGS) -C target-feature=-crt-static"
 endif
 
 $(eval $(cargo-package))
