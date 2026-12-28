@@ -12,80 +12,48 @@ SDL2_CPE_ID_VENDOR = libsdl
 SDL2_CPE_ID_PRODUCT = simple_directmedia_layer
 SDL2_INSTALL_STAGING = YES
 SDL2_CONFIG_SCRIPTS = sdl2-config
+SDL2_SUPPORTS_IN_SOURCE_BUILD = NO
+SDL2_DEPENDENCIES = host-pkgconf
 
-# batocera - Removed --disable-video-wayland and --disable-video-vulkan
-SDL2_CONF_OPTS += \
-	--disable-rpath \
-	--disable-arts \
-	--disable-esd \
-	--disable-dbus \
-	--disable-video-vivante \
-	--disable-video-cocoa \
-	--disable-video-metal \
-	--disable-video-dummy \
-	--disable-video-offscreen \
-	--disable-video-directfb \
-	--disable-video-rpi \
-	--disable-ime \
-	--disable-ibus \
-	--disable-fcitx \
-	--disable-joystick-mfi \
-	--disable-directx \
-	--disable-xinput \
-	--disable-wasapi \
-	--disable-hidapi-joystick \
-	--disable-hidapi-libusb \
-	--disable-joystick-virtual \
-	--disable-render-d3d
+# Always build the static library, some packages need it.
+# Keep the same library name in debug builds.
+# batocera - hidapi is disabled
+SDL2_CONF_OPTS = \
+	-DSDL_CMAKE_DEBUG_POSTFIX= \
+	-DSDL_STATIC=ON \
+	-DSDL_ARTS=OFF \
+	-DSDL_CCACHE=OFF \
+	-DSDL_DBUS=OFF \
+	-DSDL_DIRECTFB=OFF \
+	-DSDL_DUMMYVIDEO=OFF \
+	-DSDL_ESD=OFF \
+	-DSDL_HIDAPI=OFF \
+	-DSDL_HIDAPI_JOYSTICK=OFF \
+	-DSDL_HIDAPI_LIBUSB=OFF \
+	-DSDL_IBUS=OFF \
+	-DSDL_NAS=OFF \
+	-DSDL_OFFSCREEN=OFF \
+	-DSDL_RPATH=OFF \
+	-DSDL_RPI=OFF \
+	-DSDL_SNDIO=OFF \
+	-DSDL_TESTS=OFF \
+	-DSDL_VIRTUAL_JOYSTICK=OFF \
+	-DSDL_VIVANTE=OFF
 
-# We are using autotools build system for sdl2, so the sdl2-config.cmake
-# include path are not resolved like for sdl2-config script.
-# Change the absolute /usr path to resolve relatively to the sdl2-config.cmake location.
-# https://bugzilla.libsdl.org/show_bug.cgi?id=4597
-define SDL2_FIX_SDL2_CONFIG_CMAKE
-	$(SED) '2iget_filename_component(PACKAGE_PREFIX_DIR "$${CMAKE_CURRENT_LIST_DIR}/../../../" ABSOLUTE)\n' \
-		$(STAGING_DIR)/usr/lib/cmake/SDL2/sdl2-config.cmake
-	$(SED) 's%"/usr"%$${PACKAGE_PREFIX_DIR}%' \
-		$(STAGING_DIR)/usr/lib/cmake/SDL2/sdl2-config.cmake
-endef
-
-# batocera
-define SDL2_FIX_WAYLAND_SCANNER_PATH
-	sed -i "s+/usr/bin/wayland-scanner+$(HOST_DIR)/usr/bin/wayland-scanner+g" $(@D)/Makefile
-endef
-
-define SDL2_FIX_CONFIGURE_PATHS
-	sed -i "s+/host/bin/\.\.+/host+g" $(@D)/config.log
-	sed -i "s+/host/bin/\.\.+/host+g" $(@D)/config.status
-	sed -i "s+/host/bin/\.\.+/host+g" $(@D)/libtool
-	sed -i "s+/host/bin/\.\.+/host+g" $(@D)/Makefile
-	sed -i "s+/host/bin/\.\.+/host+g" $(@D)/sdl2-config
-	sed -i "s+/host/bin/\.\.+/host+g" $(@D)/sdl2.pc
-	sed -i "s+-I/.* ++g"              $(@D)/sdl2.pc
-endef
-
-SDL2_POST_CONFIGURE_HOOKS += SDL2_FIX_WAYLAND_SCANNER_PATH
-SDL2_POST_CONFIGURE_HOOKS += SDL2_FIX_CONFIGURE_PATHS
-
-SDL2_POST_INSTALL_STAGING_HOOKS += SDL2_FIX_SDL2_CONFIG_CMAKE
-
-# We must enable static build to get compilation successful.
-SDL2_CONF_OPTS += --enable-static
-
-# batocera - disable hidapi
-SDL2_CONF_OPTS += --disable-hidapi
+SDL2_CFLAGS = $(TARGET_CFLAGS)
 
 # batocera - Used in screen rotation (SDL and Retroarch)
 ifeq ($(BR2_PACKAGE_ROCKCHIP_RGA),y)
 SDL2_DEPENDENCIES += rockchip-rga
+SDL2_CONF_OPTS += -DCMAKE_C_STANDARD_LIBRARIES=-lrga
 endif
 
 # batocera - use Pipewire audio
 ifeq ($(BR2_PACKAGE_PIPEWIRE),y)
 SDL2_DEPENDENCIES += pipewire
-SDL2_CONF_OPTS += --enable-pipewire
+SDL2_CONF_OPTS += -DSDL_PIPEWIRE=ON
 else
-SDL2_CONF_OPTS += --disable-pipewire
+SDL2_CONF_OPTS += -DSDL_PIPEWIRE=OFF
 endif
 
 # batocera - ensure mesa for riscv is built before sdl2
@@ -94,117 +62,145 @@ SDL2_DEPENDENCIES += img-mesa3d
 endif
 
 ifeq ($(BR2_ARM_INSTRUCTIONS_THUMB),y)
-SDL2_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -marm"
-endif
-
-ifeq ($(BR2_PACKAGE_HAS_UDEV),y)
-SDL2_DEPENDENCIES += udev
-SDL2_CONF_OPTS += --enable-libudev
-else
-SDL2_CONF_OPTS += --disable-libudev
-endif
-
-ifeq ($(BR2_X86_CPU_HAS_SSE),y)
-SDL2_CONF_OPTS += --enable-sse
-else
-SDL2_CONF_OPTS += --disable-sse
+SDL2_CFLAGS += -marm
 endif
 
 # batocera / with patch sdl2_add_video_mali_gles2.patch / mrfixit
+# The patch only adds the option to configure, so set the define here.
 ifeq ($(BR2_PACKAGE_HAS_LIBMALI),y)
-SDL2_CONF_OPTS += --enable-video-mali
+SDL2_CFLAGS += -DSDL_VIDEO_DRIVER_MALI=1
+endif
+
+SDL2_CONF_OPTS += -DCMAKE_C_FLAGS="$(SDL2_CFLAGS)"
+
+ifeq ($(BR2_PACKAGE_HAS_UDEV),y)
+SDL2_DEPENDENCIES += udev
+SDL2_CONF_OPTS += -DSDL_LIBUDEV=ON
+else
+SDL2_CONF_OPTS += -DSDL_LIBUDEV=OFF
+endif
+
+ifeq ($(BR2_X86_CPU_HAS_MMX),y)
+SDL2_CONF_OPTS += -DSDL_MMX=ON
+else
+SDL2_CONF_OPTS += -DSDL_MMX=OFF
+endif
+
+ifeq ($(BR2_X86_CPU_HAS_SSE),y)
+SDL2_CONF_OPTS += -DSDL_SSE=ON
+else
+SDL2_CONF_OPTS += -DSDL_SSE=OFF
+endif
+
+ifeq ($(BR2_X86_CPU_HAS_SSE2),y)
+SDL2_CONF_OPTS += -DSDL_SSE2=ON
+else
+SDL2_CONF_OPTS += -DSDL_SSE2=OFF
+endif
+
+ifeq ($(BR2_X86_CPU_HAS_SSE3),y)
+SDL2_CONF_OPTS += -DSDL_SSE3=ON
+else
+SDL2_CONF_OPTS += -DSDL_SSE3=OFF
 endif
 
 ifeq ($(BR2_X86_CPU_HAS_3DNOW),y)
-SDL2_CONF_OPTS += --enable-3dnow
+SDL2_CONF_OPTS += -DSDL_3DNOW=ON
 else
-SDL2_CONF_OPTS += --disable-3dnow
+SDL2_CONF_OPTS += -DSDL_3DNOW=OFF
 endif
 
-# x-includes and x-libraries must be set for cross-compiling
-# By default x_includes and x_libraries contains unsafe paths.
-# (/usr/X11R6/include and /usr/X11R6/lib)
 ifeq ($(BR2_PACKAGE_SDL2_X11),y)
-SDL2_DEPENDENCIES += xlib_libX11 xlib_libXext
-
 # X11/extensions/shape.h is provided by libXext.
-SDL2_CONF_OPTS += --enable-video-x11 \
-	--with-x=$(STAGING_DIR) \
-	--x-includes=$(STAGING_DIR)/usr/include \
-	--x-libraries=$(STAGING_DIR)/usr/lib \
-	--enable-video-x11-xshape
+SDL2_DEPENDENCIES += xlib_libX11 xlib_libXext
+SDL2_CONF_OPTS += -DSDL_X11=ON -DSDL_X11_XSHAPE=ON
 
 ifeq ($(BR2_PACKAGE_XLIB_LIBXCURSOR),y)
 SDL2_DEPENDENCIES += xlib_libXcursor
-SDL2_CONF_OPTS += --enable-video-x11-xcursor
+SDL2_CONF_OPTS += -DSDL_X11_XCURSOR=ON
 else
-SDL2_CONF_OPTS += --disable-video-x11-xcursor
+SDL2_CONF_OPTS += -DSDL_X11_XCURSOR=OFF
+endif
+
+ifeq ($(BR2_PACKAGE_XLIB_LIBXFIXES),y)
+SDL2_DEPENDENCIES += xlib_libXfixes
+SDL2_CONF_OPTS += -DSDL_X11_XFIXES=ON
+else
+SDL2_CONF_OPTS += -DSDL_X11_XFIXES=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_XLIB_LIBXI),y)
 SDL2_DEPENDENCIES += xlib_libXi
-SDL2_CONF_OPTS += --enable-video-x11-xinput
+SDL2_CONF_OPTS += -DSDL_X11_XINPUT=ON
 else
-SDL2_CONF_OPTS += --disable-video-x11-xinput
+SDL2_CONF_OPTS += -DSDL_X11_XINPUT=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_XLIB_LIBXRANDR),y)
 SDL2_DEPENDENCIES += xlib_libXrandr
-SDL2_CONF_OPTS += --enable-video-x11-xrandr
+SDL2_CONF_OPTS += -DSDL_X11_XRANDR=ON
 else
-SDL2_CONF_OPTS += --disable-video-x11-xrandr
+SDL2_CONF_OPTS += -DSDL_X11_XRANDR=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_XLIB_LIBXSCRNSAVER),y)
 SDL2_DEPENDENCIES += xlib_libXScrnSaver
-SDL2_CONF_OPTS += --enable-video-x11-scrnsaver
+SDL2_CONF_OPTS += -DSDL_X11_XSCRNSAVER=ON
 else
-SDL2_CONF_OPTS += --disable-video-x11-scrnsaver
+SDL2_CONF_OPTS += -DSDL_X11_XSCRNSAVER=OFF
 endif
 
 else
-SDL2_CONF_OPTS += --disable-video-x11 --without-x
+SDL2_CONF_OPTS += -DSDL_X11=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_SDL2_WAYLAND),y)
 SDL2_DEPENDENCIES += libegl libxkbcommon wayland wayland-protocols
-SDL2_CONF_OPTS += --enable-video-wayland
+SDL2_CONF_OPTS += -DSDL_WAYLAND=ON
 else
-SDL2_CONF_OPTS += --disable-video-wayland
+SDL2_CONF_OPTS += -DSDL_WAYLAND=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_SDL2_OPENGL),y)
-SDL2_CONF_OPTS += --enable-video-opengl
 SDL2_DEPENDENCIES += libgl
+SDL2_CONF_OPTS += -DSDL_OPENGL=ON
 else
-SDL2_CONF_OPTS += --disable-video-opengl
+SDL2_CONF_OPTS += -DSDL_OPENGL=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_SDL2_OPENGLES),y)
-SDL2_CONF_OPTS += \
-	--enable-video-opengles \
-	--enable-video-opengles1 \
-	--enable-video-opengles2
 SDL2_DEPENDENCIES += libgles
+SDL2_CONF_OPTS += -DSDL_OPENGLES=ON
 else
-SDL2_CONF_OPTS += \
-	--disable-video-opengles \
-	--disable-video-opengles1 \
-	--disable-video-opengles2
+SDL2_CONF_OPTS += -DSDL_OPENGLES=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_ALSA_LIB),y)
 SDL2_DEPENDENCIES += alsa-lib
-SDL2_CONF_OPTS += --enable-alsa
+SDL2_CONF_OPTS += -DSDL_ALSA=ON
 else
-SDL2_CONF_OPTS += --disable-alsa
+SDL2_CONF_OPTS += -DSDL_ALSA=OFF
+endif
+
+ifeq ($(BR2_PACKAGE_JACK2),y)
+SDL2_DEPENDENCIES += jack2
+SDL2_CONF_OPTS += -DSDL_JACK=ON
+else
+SDL2_CONF_OPTS += -DSDL_JACK=OFF
+endif
+
+ifeq ($(BR2_PACKAGE_LIBSAMPLERATE),y)
+SDL2_DEPENDENCIES += libsamplerate
+SDL2_CONF_OPTS += -DSDL_LIBSAMPLERATE=ON
+else
+SDL2_CONF_OPTS += -DSDL_LIBSAMPLERATE=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_PULSEAUDIO),y)
 SDL2_DEPENDENCIES += pulseaudio
-SDL2_CONF_OPTS += --enable-pulseaudio
+SDL2_CONF_OPTS += -DSDL_PULSEAUDIO=ON
 else
-SDL2_CONF_OPTS += --disable-pulseaudio
+SDL2_CONF_OPTS += -DSDL_PULSEAUDIO=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_SDL2_KMSDRM),y)
@@ -216,23 +212,25 @@ ifeq ($(BR2_PACKAGE_HAS_LIBEGL),y)
 SDL2_DEPENDENCIES += libegl
 endif
 SDL2_DEPENDENCIES += libdrm
-SDL2_CONF_OPTS += --enable-video-kmsdrm
+SDL2_CONF_OPTS += -DSDL_KMSDRM=ON
 else
-SDL2_CONF_OPTS += --disable-video-kmsdrm
+SDL2_CONF_OPTS += -DSDL_KMSDRM=OFF
 endif
-
 
 # batocera - libdecor
 ifeq ($(BR2_PACKAGE_LIBDECOR),y)
 SDL2_DEPENDENCIES += libdecor
+SDL2_CONF_OPTS += -DSDL_WAYLAND_LIBDECOR=ON
+else
+SDL2_CONF_OPTS += -DSDL_WAYLAND_LIBDECOR=OFF
 endif
 
 # batocera - enable/disable Vulkan support
 ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER)$(BR2_PACKAGE_VULKAN_LOADER),yy)
 SDL2_DEPENDENCIES += mesa3d vulkan-loader
-SDL2_CONF_OPTS += --enable-video-vulkan
+SDL2_CONF_OPTS += -DSDL_VULKAN=ON
 else
-SDL2_CONF_OPTS += --disable-video-vulkan
+SDL2_CONF_OPTS += -DSDL_VULKAN=OFF
 endif
 
-$(eval $(autotools-package))
+$(eval $(cmake-package))
