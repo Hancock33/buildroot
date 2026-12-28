@@ -9,10 +9,15 @@ LIBCONFIG_SITE = https://hyperrealm.github.io/libconfig/dist
 LIBCONFIG_LICENSE = LGPL-2.1+
 LIBCONFIG_LICENSE_FILES = COPYING.LIB
 LIBCONFIG_INSTALL_STAGING = YES
-LIBCONFIG_CONF_OPTS = --disable-examples --disable-tests
+LIBCONFIG_CONF_OPTS = \
+	-DBUILD_EXAMPLES=OFF \
+	-DBUILD_FUZZERS=OFF \
+	-DBUILD_TESTS=OFF
 
-ifneq ($(BR2_INSTALL_LIBSTDCPP),y)
-LIBCONFIG_CONF_OPTS += --disable-cxx
+ifeq ($(BR2_INSTALL_LIBSTDCPP),y)
+LIBCONFIG_CONF_OPTS += -DBUILD_CXX=ON
+else
+LIBCONFIG_CONF_OPTS += -DBUILD_CXX=OFF
 endif
 
-$(eval $(autotools-package))
+$(eval $(cmake-package))

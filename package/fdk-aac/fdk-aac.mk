@@ -10,5 +10,6 @@ FDK_AAC_LICENSE = fdk-aac license
 FDK_AAC_LICENSE_FILES = NOTICE
 
 FDK_AAC_INSTALL_STAGING = YES
+FDK_AAC_CONF_OPTS = -DBUILD_PROGRAMS=OFF
 
-$(eval $(autotools-package))
+$(eval $(cmake-package))
