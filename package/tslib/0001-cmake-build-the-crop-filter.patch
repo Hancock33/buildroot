@@ -1,0 +1,18 @@
+Subject: [PATCH] cmake: build the crop filter
+
+The autotools build enables the crop filter by default, but the CMake
+build doesn't know about it, so "module crop" in ts.conf fails to load.
+
+Upstream: N/A, not submitted yet
+
+---
+--- a/plugins/CMakeLists.txt
++++ b/plugins/CMakeLists.txt
+@@ -34,6 +34,7 @@
+ ### filters
+ #########################
+ 
++TSLIB_CHECK_MODULE(crop     ON "Enable building crop filter" crop.c)
+ TSLIB_CHECK_MODULE(debounce ON "Enable building filter" debounce.c) 
+ TSLIB_CHECK_MODULE(dejitter ON "Enable building dejitter filter" dejitter.c) 
+ TSLIB_CHECK_MODULE(iir      ON "Enable building iir filter" iir.c) 
