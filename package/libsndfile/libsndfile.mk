@@ -11,7 +11,8 @@ LIBSNDFILE_INSTALL_STAGING = YES
 LIBSNDFILE_LICENSE = LGPL-2.1+
 LIBSNDFILE_LICENSE_FILES = COPYING
 LIBSNDFILE_CPE_ID_VALID = YES
-LIBSNDFILE_DEPENDENCIES = host-pkgconf
+# host-python3 generates the symbol version script
+LIBSNDFILE_DEPENDENCIES = host-pkgconf host-python3
 
 # 0001-mat4-mat5-fix-int-overflow-in-dataend-calculation.patch
 # 0002-au-avoid-int-overflow-while-calculating-data_end.patch
@@ -31,17 +32,28 @@ LIBSNDFILE_IGNORE_CVES += CVE-2022-33065
 # 0014-src-ogg-better-error-checking-for-vorbis.-Fixes-1035.patch
 LIBSNDFILE_IGNORE_CVES += CVE-2024-50612
 
-LIBSNDFILE_CONF_ENV = ac_cv_prog_cc_c99='-std=gnu99'
+# lame depends on libsndfile, so MPEG support would be a circular dependency.
+# alsa-lib is only used by sndfile-play.
 LIBSNDFILE_CONF_OPTS = \
-	--disable-sqlite \
-	--disable-alsa \
-	--disable-full-suite
+	-DBUILD_REGTEST=OFF \
+	-DCMAKE_DISABLE_FIND_PACKAGE_ALSA=ON \
+	-DENABLE_CPACK=OFF \
+	-DENABLE_EXPERIMENTAL=OFF \
+	-DENABLE_MPEG=OFF \
+	-DPYTHON_EXECUTABLE=$(HOST_DIR)/bin/python3
 
 ifeq ($(BR2_PACKAGE_FLAC)$(BR2_PACKAGE_LIBVORBIS)$(BR2_PACKAGE_OPUS),yyy)
-LIBSNDFILE_DEPENDENCIES += flac host-pkgconf libvorbis opus
-LIBSNDFILE_CONF_OPTS += --enable-external-libs
+LIBSNDFILE_DEPENDENCIES += flac libvorbis opus
+LIBSNDFILE_CONF_OPTS += -DENABLE_EXTERNAL_LIBS=ON
 else
-LIBSNDFILE_CONF_OPTS += --disable-external-libs
+LIBSNDFILE_CONF_OPTS += -DENABLE_EXTERNAL_LIBS=OFF
 endif
 
-$(eval $(autotools-package))
+# Only used on 32-bit x86
+ifeq ($(BR2_X86_CPU_HAS_SSE2),y)
+LIBSNDFILE_CONF_OPTS += -DENABLE_SSE2=ON
+else
+LIBSNDFILE_CONF_OPTS += -DENABLE_SSE2=OFF
+endif
+
+$(eval $(cmake-package))

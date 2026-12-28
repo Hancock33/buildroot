@@ -13,53 +13,57 @@ LIBPCAP_INSTALL_STAGING = YES
 LIBPCAP_DEPENDENCIES = host-flex host-bison host-pkgconf
 HOST_LIBPCAP_DEPENDENCIES = host-flex host-bison host-pkgconf
 
-# ac_cv_prog_cc_c99 is required for BR2_USE_WCHAR=n because the C99 test
-# provided by autoconf relies on wchar_t.
-LIBPCAP_CONF_ENV = \
-	ac_cv_header_linux_wireless_h=yes \
-	ac_cv_prog_cc_c99=-std=gnu99 \
-	CFLAGS="$(LIBPCAP_CFLAGS)"
 LIBPCAP_CFLAGS = $(TARGET_CFLAGS)
-LIBPCAP_CONF_OPTS = --disable-yydebug --with-pcap=linux --without-dag \
-	--without-dpdk
+# The static library may be linked into shared objects, so build it as PIC.
 # Disable dbus to break recursive dependencies
-LIBPCAP_CONF_OPTS += --disable-dbus
+LIBPCAP_CONF_OPTS = \
+	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+	-DDISABLE_DAG=ON \
+	-DDISABLE_DBUS=ON \
+	-DDISABLE_NETMAP=ON \
+	-DDISABLE_SNF=ON \
+	-DENABLE_REMOTE=OFF \
+	-DPCAP_TYPE=linux \
+	-DYYDEBUG=OFF
 HOST_LIBPCAP_CONF_OPTS = \
-	--disable-bluetooth \
-	--disable-dbus \
-	--disable-yydebug \
-	--with-pcap=linux \
-	--without-dag \
-	--without-libnl
+	-DBUILD_WITH_LIBNL=OFF \
+	-DDISABLE_BLUETOOTH=ON \
+	-DDISABLE_DAG=ON \
+	-DDISABLE_DBUS=ON \
+	-DDISABLE_NETMAP=ON \
+	-DDISABLE_RDMA=ON \
+	-DDISABLE_SNF=ON \
+	-DENABLE_REMOTE=OFF \
+	-DPCAP_TYPE=linux \
+	-DYYDEBUG=OFF
 LIBPCAP_CONFIG_SCRIPTS = pcap-config
-
-# Omit -rpath from pcap-config output
-define LIBPCAP_CONFIG_REMOVE_RPATH
-	$(SED) 's/^V_RPATH_OPT=.*/V_RPATH_OPT=""/g' $(@D)/pcap-config
-endef
-LIBPCAP_POST_BUILD_HOOKS = LIBPCAP_CONFIG_REMOVE_RPATH
 
 ifeq ($(BR2_PACKAGE_BLUEZ5_UTILS_HEADERS),y)
 LIBPCAP_DEPENDENCIES += bluez5_utils-headers
+LIBPCAP_CONF_OPTS += -DDISABLE_BLUETOOTH=OFF
 else
-LIBPCAP_CONF_OPTS += --disable-bluetooth
+LIBPCAP_CONF_OPTS += -DDISABLE_BLUETOOTH=ON
 endif
 
 ifeq ($(BR2_PACKAGE_LIBNL),y)
 LIBPCAP_DEPENDENCIES += libnl
-LIBPCAP_CONF_OPTS += --with-libnl
+LIBPCAP_CONF_OPTS += -DBUILD_WITH_LIBNL=ON
 else
-LIBPCAP_CONF_OPTS += --without-libnl
+LIBPCAP_CONF_OPTS += -DBUILD_WITH_LIBNL=OFF
 endif
 
-# microblaze/sparc/sparc64 need -fPIC instead of -fpic
-ifeq ($(BR2_microblaze)$(BR2_sparc)$(BR2_sparc64),y)
-LIBPCAP_CFLAGS += -fPIC
+ifeq ($(BR2_PACKAGE_RDMA_CORE),y)
+LIBPCAP_DEPENDENCIES += rdma-core
+LIBPCAP_CONF_OPTS += -DDISABLE_RDMA=OFF
+else
+LIBPCAP_CONF_OPTS += -DDISABLE_RDMA=ON
 endif
 
 ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_104028),y)
 LIBPCAP_CFLAGS += -O2
 endif
 
-$(eval $(autotools-package))
-$(eval $(host-autotools-package))
+LIBPCAP_CONF_OPTS += -DCMAKE_C_FLAGS="$(LIBPCAP_CFLAGS)"
+
+$(eval $(cmake-package))
+$(eval $(host-cmake-package))
