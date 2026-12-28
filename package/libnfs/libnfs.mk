@@ -10,12 +10,16 @@ LIBNFS_INSTALL_STAGING = YES
 LIBNFS_LICENSE = LGPL-2.1+ (library), BSD-2-Clause (protocol, .x files), GPL-3.0+ (examples)
 LIBNFS_LICENSE_FILES = COPYING LICENCE-BSD.txt LICENCE-LGPL-2.1.txt LICENCE-GPL-3.txt
 LIBNFS_DEPENDENCIES = host-pkgconf
+# The default INSTALL_CMAKE_DIR is absolute, which makes the installed CMake
+# config point to /usr instead of staging. Keep the :STRING type, as cmake
+# would otherwise turn the relative path into an absolute one.
 LIBNFS_CONF_OPTS = \
 	-DENABLE_DOCUMENTATION=OFF \
 	-DENABLE_EXAMPLES=OFF \
 	-DENABLE_NFS4_2=ON \
 	-DENABLE_TESTS=OFF \
-	-DENABLE_UTILS=ON
+	-DENABLE_UTILS=ON \
+	-DINSTALL_CMAKE_DIR:STRING=lib/cmake/libnfs
 
 # AUTO, as RPC-with-TLS also needs kTLS support in the kernel headers
 ifeq ($(BR2_PACKAGE_GNUTLS),y)
