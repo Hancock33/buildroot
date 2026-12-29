@@ -28,10 +28,6 @@ else
 XDRIVER_XF86_VIDEO_QXL_CONF_OPTS += --disable-kms
 endif
 
-ifeq ($(BR2_PACKAGE_XLIB_LIBXFONT2),y)
 XDRIVER_XF86_VIDEO_QXL_DEPENDENCIES += xlib_libXfont2
-else
-XDRIVER_XF86_VIDEO_QXL_DEPENDENCIES += xlib_libXfont
-endif
 
 $(eval $(autotools-package))
