@@ -256,9 +256,10 @@ $(BUILD_DIR)/%/.stamp_configured:
 	$(call prepare-per-package-directory,$($(PKG)_FINAL_DEPENDENCIES))
 	$(foreach hook,$($(PKG)_POST_PREPARE_HOOKS),$(call $(hook))$(sep))
 	@$(call pkg_size_before,$(TARGET_DIR))
-	@$(call pkg_size_before,$(STAGING_DIR),-staging)
-	@$(call pkg_size_before,$(BINARIES_DIR),-images)
-	@$(call pkg_size_before,$(HOST_DIR),-host)
+# batocera - these lists are not used, and scanning the directories is slow
+#	@$(call pkg_size_before,$(STAGING_DIR),-staging)
+#	@$(call pkg_size_before,$(BINARIES_DIR),-images)
+#	@$(call pkg_size_before,$(HOST_DIR),-host)
 	$(foreach hook,$($(PKG)_PRE_CONFIGURE_HOOKS),$(call $(hook))$(sep))
 	$($(PKG)_CONFIGURE_CMDS)
 	$(foreach hook,$($(PKG)_POST_CONFIGURE_HOOKS),$(call $(hook))$(sep))
@@ -385,9 +386,10 @@ $(BUILD_DIR)/%/.stamp_target_installed:
 # (host, images, staging, target) have completed
 $(BUILD_DIR)/%/.stamp_installed:
 	@$(call pkg_size_after,$(TARGET_DIR))
-	@$(call pkg_size_after,$(STAGING_DIR),-staging)
-	@$(call pkg_size_after,$(BINARIES_DIR),-images)
-	@$(call pkg_size_after,$(HOST_DIR),-host)
+# batocera - these lists are not used, and scanning the directories is slow
+#	@$(call pkg_size_after,$(STAGING_DIR),-staging)
+#	@$(call pkg_size_after,$(BINARIES_DIR),-images)
+#	@$(call pkg_size_after,$(HOST_DIR),-host)
 	@$(call check_bin_arch)
 	$(Q)touch $@
 
