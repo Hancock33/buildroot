@@ -1,0 +1,24 @@
+FindTexturePacker: pass the toolchain file
+
+The TexturePacker that is installed on the target is built as an
+external project, which doesn't get the toolchain file. It then finds
+the libraries of the host instead of the ones in the sysroot:
+
+  host/lib/libgif.so: error adding symbols: file in wrong format
+
+Upstream: not submitted
+
+--- a/cmake/modules/buildtools/FindTexturePacker.cmake
++++ b/cmake/modules/buildtools/FindTexturePacker.cmake
+@@ -86,6 +86,11 @@
+                      "-DDEPENDS_PATH=${DEPENDS_PATH}"
+                      -DKODI_SOURCE_DIR=${CMAKE_SOURCE_DIR})
+ 
++      # The target libraries can't be found without the toolchain file
++      if(CMAKE_TOOLCHAIN_FILE)
++        list(APPEND CMAKE_ARGS "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}")
++      endif()
++
+       # Create a list with an alternate separator; a pipe would split the clang-tidy header filter regex
+       string(REPLACE ";" "^^" string_ARCH_DEFINES "${ARCH_DEFINES}")
+ 
