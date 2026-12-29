@@ -374,12 +374,14 @@ endif # BR2_CCACHE
 # According to gfortran manpage, it supports all options supported by gcc, so
 # add gfortran to the list of the program called via the Buildroot wrapper.
 # Avoid that a .br_real is symlinked a second time.
+# The clang symlinks belong to host-clang-wrapper, which may be installed
+# already when gcc is reinstalled: leave them alone.
 # Also create <arch>-linux-<tool> symlinks.
 define HOST_GCC_INSTALL_WRAPPER_AND_SIMPLE_SYMLINKS
 	$(Q)cd $(HOST_DIR)/bin; \
 	for i in $(GNU_TARGET_NAME)-*; do \
 		case "$$i" in \
-		*.br_real) \
+		*.br_real|*-clang|*-clang++|*-clang-cpp) \
 			;; \
 		*-ar|*-ranlib|*-nm) \
 			ln -snf $$i $(ARCH)-linux$${i##$(GNU_TARGET_NAME)}; \
