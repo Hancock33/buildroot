@@ -309,8 +309,8 @@ LLVM_POST_INSTALL_TARGET_HOOKS = LLVM_DELETE_LLVM_TBLGEN_TARGET
 
 ifeq ($(BR2_PACKAGE_HOST_CLANG_PGO),y)
 # The training workload is built for the build machine, using its own
-# headers. Don't use the target toolchain: with BR2_CMAKE_USE_CLANG, glibc
-# depends on host-lld and thus on host-llvm, so it can't be built before.
+# headers. Don't use the target toolchain: host-llvm doesn't depend on it, so
+# it may not be built yet.
 HOST_LLVM_PGO_BACKEND = $(if $(filter aarch64,$(HOSTARCH)),AArch64,X86)
 
 HOST_LLVM_CONF_OPTS += \

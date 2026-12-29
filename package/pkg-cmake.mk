@@ -41,23 +41,19 @@ CMAKE_CCACHE_OPTS = \
 endif
 
 # Target packages built with clang also need a compiler check for ccache (see
-# TARGET_CLANG_CCACHE_CHECK). Packages that select another compiler in their
-# _CONF_OPTS must not get it, or ccache would not notice that compiler change.
+# TARGET_CLANG_WRAPPER_CCACHE_CHECK). Packages that select another compiler in
+# their _CONF_OPTS must not get it, or ccache would not notice that compiler
+# change.
 CMAKE_TARGET_CCACHE_OPTS = $(CMAKE_CCACHE_OPTS)
 ifeq ($(BR2_CCACHE)$(BR2_TARGET_COMPILER_CLANG),yy)
-CMAKE_TARGET_CCACHE_OPTS = \
-	$(if $(TARGET_USE_CLANG),\
-		$(subst env;,env;CCACHE_COMPILERCHECK=$(TARGET_CLANG_WRAPPER_CCACHE_CHECK);,$(CMAKE_CCACHE_OPTS)),\
-		$(CMAKE_CCACHE_OPTS))
-else ifeq ($(BR2_CCACHE)$(BR2_CMAKE_USE_CLANG),yy)
 CMAKE_NON_CLANG_COMPILER = \
-	$(filter-out %/clang %/clang++,\
+	$(filter-out %clang %clang++,\
 		$(filter -DCMAKE_C_COMPILER=% -DCMAKE_CXX_COMPILER=%,\
 			$(subst ",,$($(PKG)_CONF_OPTS))))
 CMAKE_TARGET_CCACHE_OPTS = \
-	$(if $(strip $(CMAKE_NON_CLANG_COMPILER)),\
-		$(CMAKE_CCACHE_OPTS),\
-		$(subst env;,env;CCACHE_COMPILERCHECK=$(TARGET_CLANG_CCACHE_CHECK);,$(CMAKE_CCACHE_OPTS)))
+	$(if $(and $(TARGET_USE_CLANG),$(if $(strip $(CMAKE_NON_CLANG_COMPILER)),,y)),\
+		$(subst env;,env;CCACHE_COMPILERCHECK=$(TARGET_CLANG_WRAPPER_CCACHE_CHECK);,$(CMAKE_CCACHE_OPTS)),\
+		$(CMAKE_CCACHE_OPTS))
 endif
 
 # CMAKE_RULE_MESSAGES=OFF is always passed (see CMAKE_COMMON_OPTS), so only
@@ -73,8 +69,6 @@ ifeq ($(BR2_TARGET_COMPILER_CLANG),y)
 CMAKE_CLANG = $(if $(TARGET_USE_CLANG),\
 	-DCMAKE_C_COMPILER=$(TARGET_CC) \
 	$(if $(BR2_INSTALL_LIBSTDCPP),-DCMAKE_CXX_COMPILER=$(TARGET_CXX)))
-else ifeq ($(BR2_CMAKE_USE_CLANG),y)
-CMAKE_CLANG = -DCMAKE_C_COMPILER=$(TARGET_CLANG) -DCMAKE_CXX_COMPILER=$(TARGET_CLANGXX)
 endif
 
 # Build type for target packages. This matches the value written into the
