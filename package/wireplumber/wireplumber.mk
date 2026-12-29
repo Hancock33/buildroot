@@ -18,6 +18,15 @@ WIREPLUMBER_CONF_OPTS = \
 	-Dsystem-lua=false \
 	-Dsystem-lua-version=
 
+# batocera - Meson subprojects, fetched at the versions pinned in subprojects/*.wrap
+WIREPLUMBER_SUBPROJECTS = lua
+
+define WIREPLUMBER_GET_SUBPROJECTS
+	$(BR2_EXTERNAL_BATOCERA_PATH)/scripts/dev/fetch_meson_subprojects.sh $(@D) $(WIREPLUMBER_DL_DIR)/subprojects $(WIREPLUMBER_SUBPROJECTS)
+endef
+
+WIREPLUMBER_PRE_PATCH_HOOKS += WIREPLUMBER_GET_SUBPROJECTS
+
 ifeq ($(BR2_PACKAGE_DBUS),y)
 WIREPLUMBER_DEPENDENCIES += dbus
 endif

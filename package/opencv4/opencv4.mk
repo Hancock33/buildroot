@@ -449,6 +449,23 @@ OPENCV4_CONF_OPTS += \
 	-DBUILD_opencv_python3=OFF
 endif
 
+# batocera - ADE, fetched at the version pinned in DownloadADE.cmake and put in
+# OpenCV's own download cache, which it looks in first
+define OPENCV4_GET_ADE
+	set -e; \
+	ade=$$(sed -n 's/^set(ade_filename "\(.*\)")$$/\1/p' $(@D)/modules/gapi/cmake/DownloadADE.cmake); \
+	md5=$$(sed -n 's/^set(ade_md5 "\(.*\)")$$/\1/p' $(@D)/modules/gapi/cmake/DownloadADE.cmake); \
+	test -n "$$ade" -a -n "$$md5"; \
+	zip=$(OPENCV4_DL_DIR)/subprojects/ade-$$ade; \
+	mkdir -p $(OPENCV4_DL_DIR)/subprojects; \
+	if ! echo "$$md5  $$zip" | md5sum -c --status 2>/dev/null; then \
+		curl -fsSL --retry 3 --connect-timeout 30 -o $$zip https://github.com/opencv/ade/archive/$$ade; \
+		echo "$$md5  $$zip" | md5sum -c --status; \
+	fi; \
+	$(INSTALL) -D -m 0644 $$zip $(@D)/.cache/ade/$$md5-$$ade
+endef
+OPENCV4_PRE_PATCH_HOOKS += OPENCV4_GET_ADE
+
 # Installation hooks:
 define OPENCV4_CLEAN_INSTALL_LICENSE
 	$(RM) -fr $(TARGET_DIR)/usr/share/licenses/opencv4

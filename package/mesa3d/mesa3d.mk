@@ -409,5 +409,16 @@ define HOST_MESA3D_INSTALL_CMDS
 	$(HOST_MESA3D_INSTALL_PCO_CLC)
 endef
 
+ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_VIRTIO),y)
+# batocera - Meson subprojects, fetched at the versions pinned in subprojects/*.wrap
+MESA3D_SUBPROJECTS = venus-protocol
+
+define MESA3D_GET_SUBPROJECTS
+	$(BR2_EXTERNAL_BATOCERA_PATH)/scripts/dev/fetch_meson_subprojects.sh $(@D) $(MESA3D_DL_DIR)/subprojects $(MESA3D_SUBPROJECTS)
+endef
+
+MESA3D_PRE_PATCH_HOOKS += MESA3D_GET_SUBPROJECTS
+endif
+
 $(eval $(meson-package))
 $(eval $(host-meson-package))
