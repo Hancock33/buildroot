@@ -3,8 +3,8 @@
 # cpuinfo
 #
 ################################################################################
-# Version: Commits on Jul 30, 2026
-CPUINFO_VERSION = 66ee79c038d70dad9f08705b2c9b3e58f6d8f512
+# Version: Commits on Dec 04, 2026
+CPUINFO_VERSION = 0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
 CPUINFO_SITE = $(call github,pytorch,cpuinfo,$(CPUINFO_VERSION))
 CPUINFO_LICENSE = BSD-2-Clause
 CPUINFO_LICENSE_FILES = LICENSE
