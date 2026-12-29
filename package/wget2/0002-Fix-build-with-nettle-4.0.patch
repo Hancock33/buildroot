@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hancock33 <63157658+Hancock33@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Fix build with nettle 4.0
+
+nettle 4.0 removed the digest size argument of the *_digest functions.
+
+Upstream: N/A, not submitted
+
+Signed-off-by: Hancock33 <63157658+Hancock33@users.noreply.github.com>
+---
+--- a/libwget/hashfile.c
++++ b/libwget/hashfile.c
+@@ -421,6 +421,7 @@ int wget_hash_deinit(wget_hash_hd **hand
+ 
+ #elif defined WITH_LIBNETTLE
+ #include <nettle/nettle-meta.h>
++#include <nettle/version.h>
+ #include <nettle/md2.h>
+ #include <nettle/md5.h>
+ #include <nettle/ripemd160.h>
+@@ -511,7 +512,11 @@ int wget_hash(wget_hash_hd *handle, cons
+ 
+ int wget_hash_deinit(wget_hash_hd **handle, void *digest)
+ {
++#if NETTLE_VERSION_MAJOR < 4
+ 	(*handle)->hash->digest((*handle)->context, (*handle)->hash->digest_size, digest);
++#else
++	(*handle)->hash->digest((*handle)->context, digest);
++#endif
+ 	xfree((*handle)->context);
+ 	xfree(*handle);
+ 	return WGET_E_SUCCESS;
+-- 
+2.43.0
+

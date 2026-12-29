@@ -26,7 +26,8 @@ CRYPTSETUP_CONF_ENV += LDFLAGS="$(TARGET_LDFLAGS) $(TARGET_NLS_LIBS)"
 CRYPTSETUP_CONF_OPTS += -Dblkid=true -Dargon-implementation=internal -Dasciidoc=disabled
 
 # cryptsetup uses OpenSSL by default, but can be configured to use libgcrypt,
-# nettle, libnss or kernel crypto modules instead
+# libnss or kernel crypto modules instead. The nettle backend is not compatible
+# with nettle 4.x, function pointer casts hide the API change.
 ifeq ($(BR2_PACKAGE_OPENSSL),y)
 CRYPTSETUP_DEPENDENCIES += openssl
 CRYPTSETUP_CONF_OPTS += -Dcrypto-backend=openssl
@@ -34,9 +35,6 @@ else ifeq ($(BR2_PACKAGE_LIBGCRYPT),y)
 CRYPTSETUP_DEPENDENCIES += libgcrypt
 CRYPTSETUP_CONF_ENV += LIBGCRYPT_CONFIG=$(STAGING_DIR)/usr/bin/libgcrypt-config
 CRYPTSETUP_CONF_OPTS += -Dcrypto-backend=gcrypt
-else ifeq ($(BR2_PACKAGE_NETTLE),y)
-CRYPTSETUP_DEPENDENCIES += nettle
-CRYPTSETUP_CONF_OPTS += -Dcrypto-backend=nettle
 else ifeq ($(BR2_PACKAGE_LIBNSS),y)
 CRYPTSETUP_DEPENDENCIES += libnss
 CRYPTSETUP_CONF_OPTS += -Dcrypto-backend=nss

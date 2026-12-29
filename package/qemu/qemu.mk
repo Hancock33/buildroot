@@ -237,12 +237,8 @@ else
 QEMU_OPTS += --disable-vnc
 endif
 
-ifeq ($(BR2_PACKAGE_NETTLE),y)
-QEMU_OPTS += --enable-nettle
-QEMU_DEPENDENCIES += nettle
-else
+# not compatible with nettle 4.x, function pointer casts hide the API change
 QEMU_OPTS += --disable-nettle
-endif
 
 ifeq ($(BR2_PACKAGE_NUMACTL),y)
 QEMU_OPTS += --enable-numa
