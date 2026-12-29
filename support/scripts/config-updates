@@ -1,0 +1,748 @@
+#!/usr/bin/env python3
+"""Report the outdated packages of a Buildroot .config, with their new version.
+
+Unlike pkg-updates this never runs "make": it reads the .config and the .mk
+files itself, so it also works on Windows, on a build directory that is on a
+network share. Nothing is written to the build directory or to the trees.
+It also covers the packages of the BR2_EXTERNAL trees named in the .config.
+
+Where the latest version comes from:
+  git      tags of the upstream repository; for a package that
+           is pinned to a commit, the head of the branch it follows
+  pypi     pypi.org, for sources hosted on files.pythonhosted.org
+  monitor  release-monitoring.org, for everything else
+  listing  the directory the source is downloaded from, as a last resort
+
+When the latest version changes the major number, "Same major" shows the
+newest one that does not ("-": the current one already is).
+
+Usage:
+    python support/scripts/config-updates
+    python support/scripts/config-updates path/to/.config -o updates.csv
+    python support/scripts/config-updates -p ncurses,xz
+    python support/scripts/config-updates --no-commits     # released versions only
+    python support/scripts/config-updates -v               # also list what could not be checked
+
+Only Python 3.8+ is required; git is used for the few servers without smart HTTP.
+"""
+import argparse
+import csv
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+DEFAULT_CONFIG = r"Y:\build-dir\batocera.x86_64\.config"
+BR_PATH = Path(__file__).resolve().parents[2]
+USEFUL_DIRS = ("boot", "linux", "package", "toolchain")
+USER_AGENT = "buildroot config-updates"
+MONITOR = "https://release-monitoring.org/api"
+
+INFRA_RE = re.compile(r"^\s*\$\(eval \$\(([a-z0-9-]+-package|toolchain-external-package)\)\)", re.M)
+ASSIGN_RE = re.compile(r"^\s*(?:export\s+|override\s+)?([A-Za-z0-9_.-]+)\s*(\+=|\?=|::?=|=)\s*(.*)$")
+COND_RE = re.compile(r"^(ifeq|ifneq|ifdef|ifndef)\b\s*(.*)$")
+SHA_RE = re.compile(r"^(?=.*[a-f])(?=.*\d)[0-9a-f]{7,40}$|^[0-9a-f]{40}$")
+DESCRIBE_RE = re.compile(r"-g([0-9a-f]{7,40})$")      # git describe: 1.2.3-45-g<commit>
+PRERELEASE_RE = re.compile(r"(rc|alpha|beta|pre|dev|git|snapshot|nightly|~)", re.I)
+# Build tools the package infrastructures depend on without saying so in the .mk
+INFRA_DEPS = {"cmake": ["host-cmake", "host-pkgconf"], "meson": ["host-meson"], "cargo": ["host-rustc"],
+              "golang": ["host-go"], "python": ["host-python3"]}
+# Old on purpose: each Go stage is only there to build the next one
+KEEP_RE = re.compile(r"go-bootstrap-stage\d+$")
+# fs/common.mk needs these to create any root filesystem
+ROOTFS_DEPS = ["host-fakeroot", "host-makedevs"]
+
+
+# --------------------------------------------------------------- make subset --
+
+def split_args(text):
+    """Split at the commas that are not inside $(...) or ${...}."""
+    args, depth, start = [], 0, 0
+    for i, c in enumerate(text):
+        if c in "({":
+            depth += 1
+        elif c in ")}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            args.append(text[start:i])
+            start = i + 1
+    return args + [text[start:]]
+
+
+def pattern_sub(pattern, repl, word):
+    if "%" not in pattern:
+        return repl if word == pattern else word
+    before, after = pattern.split("%", 1)
+    if len(word) < len(before) + len(after) or not (word.startswith(before) and word.endswith(after)):
+        return word
+    return repl.replace("%", word[len(before):len(word) - len(after)], 1)
+
+
+class Make:
+    """The part of make's language that package versions, sites and dependencies use."""
+
+    def __init__(self, variables):
+        self.vars = dict(variables)
+
+    def expand(self, text, depth=0, args=()):
+        if "$" not in text or depth > 40:
+            return text
+        out, i = [], 0
+        while i < len(text):
+            if text[i] != "$" or i + 1 == len(text):
+                out.append(text[i])
+                i += 1
+                continue
+            opening = text[i + 1]
+            if opening not in "({":
+                out.append("$" if opening == "$" else "")
+                i += 2
+                continue
+            closing, level, j = {"(": ")", "{": "}"}[opening], 0, i + 1
+            while j < len(text):
+                level += (text[j] == opening) - (text[j] == closing)
+                if level == 0:
+                    break
+                j += 1
+            out.append(self.reference(text[i + 2:j], depth + 1, args))
+            i = j + 1
+        return "".join(out)
+
+    def reference(self, ref, depth, args):
+        m = re.match(r"([a-z]+)\s+(.*)$", ref, re.S)
+        if m:
+            return self.function(m.group(1), m.group(2), depth, args)
+        name = self.expand(ref, depth, args)
+        if name.isdigit():
+            return args[int(name) - 1] if 0 < int(name) <= len(args) else ""
+        m = re.match(r"([^:]+):([^=]*)=(.*)$", name)
+        if m:
+            pat, rep = m.group(2), m.group(3)
+            if "%" not in pat:
+                pat, rep = "%" + pat, "%" + rep
+            words = self.expand(self.vars.get(m.group(1), ""), depth).split()
+            return " ".join(pattern_sub(pat, rep, w) for w in words)
+        return self.expand(self.vars.get(name, ""), depth)
+
+    def function(self, name, text, depth, args):
+        raw = split_args(text)
+        if name == "if":
+            branch = 1 if self.expand(raw[0], depth, args).strip() else 2
+            return self.expand(raw[branch], depth, args) if branch < len(raw) else ""
+        a = [self.expand(r, depth, args) for r in raw]
+        last = a[-1].split()
+        if name == "call":
+            func = a[0].strip()
+            if func == "qstrip":
+                return ",".join(a[1:]).replace('"', "").strip()
+            if func in ("UPPERCASE", "LOWERCASE"):
+                return a[1].upper().replace("-", "_") if func == "UPPERCASE" else a[1].lower()
+            return self.expand(self.vars.get(func, ""), depth, a[1:])
+        if name == "subst" and len(a) >= 3:
+            return ",".join(a[2:]).replace(a[0], a[1])
+        if name == "patsubst" and len(a) >= 3:
+            return " ".join(pattern_sub(a[0].strip(), a[1].strip(), w) for w in last)
+        if name == "strip":
+            return " ".join(last)
+        if name == "firstword":
+            return last[0] if last else ""
+        if name == "lastword":
+            return last[-1] if last else ""
+        if name == "word" and a[0].strip().isdigit():
+            return "".join(last[int(a[0]) - 1:int(a[0])])
+        if name == "findstring":
+            return a[0] if a[0] in a[1] else ""
+        if name in ("filter", "filter-out"):
+            pats = a[0].split()
+            return " ".join(w for w in last
+                            if any(pattern_sub(p, "", w) != w or p == w for p in pats) == (name == "filter"))
+        if name == "notdir":
+            return " ".join(w.rsplit("/", 1)[-1] for w in last)
+        if name == "dir":
+            return " ".join(w.rsplit("/", 1)[0] + "/" if "/" in w else "./" for w in last)
+        if name == "sort":
+            return " ".join(sorted(set(last)))
+        if name in ("or", "and"):
+            values = [v.strip() for v in a]
+            if name == "or":
+                return next((v for v in values if v), "")
+            return values[-1] if all(values) else ""
+        return ""
+
+    def condition(self, kind, text):
+        if kind in ("ifdef", "ifndef"):
+            return bool(self.vars.get(self.expand(text).strip())) == (kind == "ifdef")
+        text = text.strip()
+        if text.startswith("("):
+            sides = split_args(text[1:text.rindex(")")] if ")" in text else text[1:])
+        else:
+            sides = re.findall(r'"([^"]*)"|\'([^\']*)\'', text)
+            sides = [x or y for x, y in sides]
+        sides = [self.expand(s).strip() for s in sides] + ["", ""]
+        return (sides[0] == sides[1]) == (kind == "ifeq")
+
+    def parse(self, text):
+        stack, define = [], 0       # stack: [active, a branch was already taken, parent active]
+        for line in re.sub(r"[ \t]*\\\r?\n[ \t]*", " ", text).splitlines():
+            stripped = line.strip()
+            if define:
+                define += bool(re.match(r"define\b", stripped)) - bool(re.match(r"endef\b", stripped))
+                continue
+            if re.match(r"define\b", stripped):
+                define = 1
+                continue
+            if line.startswith("\t") and not COND_RE.match(stripped) and not ASSIGN_RE.match(stripped):
+                continue
+            stripped = re.sub(r"(^|\s+)#.*$", "", stripped)
+            active = all(s[0] for s in stack)
+            m = COND_RE.match(stripped)
+            if m:
+                value = active and self.condition(*m.groups())
+                stack.append([value, value, active])
+                continue
+            m = re.match(r"else\b\s*(.*)$", stripped)
+            if m and stack:
+                top = stack[-1]
+                nested = COND_RE.match(m.group(1))
+                value = top[2] and not top[1] and (not nested or self.condition(*nested.groups()))
+                top[0], top[1] = value, top[1] or value
+                continue
+            if re.match(r"endif\b", stripped) and stack:
+                stack.pop()
+                continue
+            m = ASSIGN_RE.match(stripped) if active else None
+            if not m:
+                continue
+            name, op, value = m.groups()
+            if op in (":=", "::="):
+                self.vars[name] = self.expand(value)
+            elif op == "+=":
+                self.vars[name] = (self.vars.get(name, "") + " " + value).strip()
+            elif op == "=" or name not in self.vars:
+                self.vars[name] = value
+
+
+# ------------------------------------------------------- packages of .config --
+
+class Package:
+    def __init__(self, tree, path, infras):
+        self.tree, self.path, self.infras = tree, path, infras
+        self.name = path.stem
+        self.var = re.sub(r"[^A-Z0-9]", "_", self.name.upper())
+        self.version = self.site = self.source = self.method = ""
+        self.version_of = ""        # FOO when the version is $(FOO_VERSION)
+        self.latest = self.same_major = None
+        self.origin = ""
+        self.problem = ""
+
+    @property
+    def outdated(self):
+        return self.latest is not None
+
+    def set_latest(self, current, candidates):
+        """Keep the newest candidate, if it is newer than the current version."""
+        newer = sorted((c for c in candidates if is_newer(current, c)), key=version_key)
+        if newer:
+            self.latest = newer[-1]
+            major = version_key(current)[0][0]
+            if version_key(newer[-1])[0][0] != major:
+                self.same_major = ([c for c in newer if version_key(c)[0][0] == major] or ["-"])[-1]
+
+
+def read_config(path):
+    config = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"(BR2_\w+)=(.*)$", line)
+        if m:
+            config[m.group(1)] = m.group(2)
+    return config
+
+
+def external_trees(config, config_path):
+    """Yield (name, path) of the BR2_EXTERNAL trees.
+
+    When the .config comes from another machine, /home/me/tree does not exist
+    here: look for its last components next to the .config and above it.
+    """
+    for name in config.get("BR2_EXTERNAL_NAMES", "").strip('"').split():
+        path = config.get("BR2_EXTERNAL_%s_PATH" % name, "").strip('"')
+        if not path:
+            continue
+        parts = [p for p in re.split(r"[\\/]", path) if p]
+        candidates = [Path(path)] + [base.joinpath(*parts[i:])
+                                     for i in range(len(parts)) for base in config_path.parents]
+        found = next((c for c in candidates if (c / "external.mk").is_file()), None)
+        if found:
+            yield name, found
+        else:
+            print("warning: external tree %s (%s) not found, use -e; its packages are skipped" % (name, path),
+                  file=sys.stderr)
+
+
+def read_makefiles(trees):
+    files = []
+    for tree, root in trees:
+        found = []
+        for top in USEFUL_DIRS:
+            for folder, _, names in os.walk(root / top):
+                found += [(tree, Path(folder, n)) for n in names if n.endswith(".mk")]
+        # like make's $(sort $(wildcard ...)): a directory's own .mk before those of its subdirectories
+        files += sorted(found, key=lambda f: (f[1].parent.as_posix(), f[1].name))
+    with ThreadPoolExecutor(32) as pool:
+        texts = pool.map(lambda f: f[1].read_text(encoding="utf-8", errors="replace"), files)
+        return [(tree, path, text) for (tree, path), text in zip(files, texts)]
+
+
+def load_packages(config, trees):
+    """Return (every package by name, names of those the configuration uses)."""
+    make = Make(config)
+    packages = {}
+    for tree, path, text in read_makefiles(trees):
+        make.parse(text)
+        infras = INFRA_RE.findall(text)
+        if infras:
+            packages[path.stem] = Package(tree, path, infras)
+
+    todo = list(ROOTFS_DEPS)
+    for pkg in packages.values():
+        if config.get("BR2_PACKAGE_HOST_" + pkg.var) == "y":
+            todo.append("host-" + pkg.name)
+        if any(config.get(s + pkg.var) == "y" for s in ("BR2_PACKAGE_", "BR2_TARGET_", "BR2_")):
+            todo.append(pkg.name)
+
+    # follow the dependencies: most host packages have no symbol of their own
+    seen, used = set(), set()
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        host = name.startswith("host-")
+        pkg = packages.get(name[5:] if host else name)
+        if not pkg:
+            continue
+        used.add(pkg.name)
+        for kind in ("_DEPENDENCIES", "_EXTRACT_DEPENDENCIES", "_PATCH_DEPENDENCIES", "_DOWNLOAD_DEPENDENCIES"):
+            raw = make.vars.get(pkg.var + kind, "")
+            if host and "HOST_" + pkg.var + kind in make.vars:
+                todo += make.expand(make.vars["HOST_" + pkg.var + kind]).split()
+            else:       # like pkg-generic: a host package defaults to the host variants of the target's
+                todo += [re.sub(r"^(host-)?", "host-" if host else r"\1", d) for d in make.expand(raw).split()]
+        for infra in pkg.infras:
+            if infra.startswith("host-") == host:
+                todo += INFRA_DEPS.get(infra.replace("host-", "").replace("-package", ""), [])
+        setup = make.vars.get("HOST_%s_SETUP_TYPE" % pkg.var) or make.vars.get(pkg.var + "_SETUP_TYPE", "")
+        setup = re.sub(r"[^A-Z0-9]", "_", setup.upper())
+        todo += make.expand(make.vars.get("PKG_PYTHON_%s_DEPENDENCIES" % setup, "")).split()
+        provider = "BR2_PACKAGE_PROVIDES_%s%s" % ("HOST_" if host else "", pkg.var)
+        todo += config.get(provider, "").strip('"').split()
+
+    for name in used:
+        pkg = packages[name]
+
+        def value(suffix):
+            text = make.vars.get(pkg.var + suffix) or make.vars.get("HOST_" + pkg.var + suffix, "")
+            return make.expand(text).replace('"', "").strip()      # $(BR2_GNU_MIRROR) is quoted in .config
+        pkg.version, pkg.site, pkg.method = value("_VERSION"), value("_SITE").rstrip("/"), value("_SITE_METHOD")
+        pkg.source = value("_SOURCE") or "%s-%s.tar.gz" % (pkg.name, pkg.version)
+        m = re.match(r"\$\((\w+)_VERSION\)$", make.vars.get(pkg.var + "_VERSION", ""))
+        pkg.version_of = m.group(1) if m else ""
+        if pkg.name == "linux" and pkg.version == "custom":
+            m = re.search(r"/releases/download/([^/]+)$", pkg.site)
+            pkg.version = m.group(1) if m else pkg.version
+    return packages, used
+
+
+# ------------------------------------------------------------------ versions --
+
+def numbers(text):
+    return tuple(int(n) for n in re.findall(r"\d+", text))
+
+
+def split_version(version):
+    """'v1.2.3-rc4' -> ('v', '1.2.3', '-rc4')"""
+    m = re.match(r"(.*?)(\d+(?:([._-])\d+(?:\3\d+)*)?)(?![\d])(.*)$", version, re.S)
+    return (m.group(1), m.group(2), m.group(4)) if m else None
+
+
+def version_key(version):
+    parts = split_version(version)
+    if not parts:
+        return None
+    main = numbers(parts[1])
+    while len(main) > 1 and main[-1] == 0:      # 1.2.0 is 1.2
+        main = main[:-1]
+    return main, not PRERELEASE_RE.search(parts[2]), numbers(parts[2])
+
+
+def is_newer(current, latest):
+    cur, new = version_key(current), version_key(latest)
+    return bool(cur and new and new > cur)
+
+
+def same_shape(version):
+    """Regex for the versions written like this one: 1.2.3 accepts 1.3, not 1.3-rc1 or foo-1.3."""
+    parts = split_version(version)
+    if not parts:
+        return None
+    prefix, main, suffix = parts
+    sep = re.search(r"[._-]", main)
+    tail = re.sub(r"\d+", r"\\d+", re.escape(suffix))
+    if suffix and PRERELEASE_RE.search(suffix):
+        tail = "(?:%s)?" % tail
+    return re.compile("%s\\d+(?:%s\\d+)*%s$" % (re.escape(prefix), re.escape(sep.group(0) if sep else "."), tail))
+
+
+def similar_tags(current, tags):
+    """The tags written like the current one, without those that are not releases of the same series."""
+    shape = same_shape(current)
+    matching = [t for t in tags if shape and shape.match(t)]
+    major = version_key(current)[0][0] if shape else 0
+    if major < 1900:        # next to 1.4 or 16_3, 20240101 or 2018_06 is an unrelated tag
+        matching = [t for t in matching if version_key(t)[0][0] < 1900]
+    # freedesktop and GNOME number pre-releases x.y.9z; elsewhere x.y.90 follows x.y.89
+    eighties = {numbers(t)[:2] for t in matching if re.search(r"\d+\.\d+\.8\d$", t)}
+    return [t for t in matching
+            if t == current or not re.search(r"^\D*\d+\.\d+\.9\d$", t) or numbers(t)[:2] in eighties]
+
+
+# ------------------------------------------------------------------ upstream --
+
+class LookupFailed(Exception):
+    pass
+
+
+HOST_LIMITS = {"github.com": 16, "release-monitoring.org": 10}
+HOST_SLOTS = {}
+HOST_LOCK = threading.Lock()
+
+
+def host_slot(url):
+    """Limit the requests that run at once on a host."""
+    host = urllib.parse.urlsplit(url).netloc
+    with HOST_LOCK:
+        return HOST_SLOTS.setdefault(host, threading.BoundedSemaphore(HOST_LIMITS.get(host, 6)))
+
+
+def http_get(url, encoding="utf-8"):
+    """Return the text of the reply, or None for "404 not found"."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in (1, 2):
+        try:
+            with host_slot(url), urllib.request.urlopen(request, timeout=20) as reply:
+                return reply.read().decode(encoding, "replace")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            error = "HTTP %d" % e.code
+        except (OSError, ValueError) as e:
+            error = str(getattr(e, "reason", e)) or type(e).__name__
+            if "timed out" in error or "10060" in error:
+                break               # a dead server: do not wait for it twice
+    raise LookupFailed("%s: %s" % (urllib.parse.urlsplit(url).netloc, error))
+
+
+def get_json(url):
+    text = http_get(url)
+    try:
+        return json.loads(text) if text is not None else None
+    except ValueError:
+        raise LookupFailed("%s: invalid reply" % urllib.parse.urlsplit(url).netloc)
+
+
+def http_refs(url):
+    """Ask for the refs like "git ls-remote" does, without the cost of a process per repository."""
+    text = http_get(url + "/info/refs?service=git-upload-pack", "latin-1") or ""
+    if not text.startswith("001e# service=git-upload-pack\n"):
+        return None
+    refs, i = {}, 30
+    while i + 4 <= len(text):       # pkt-line: 4 hexadecimal digits of length, then "commit ref"
+        size = int(text[i:i + 4], 16)
+        line = text[i + 4:i + size].split("\0")[0].strip()
+        commit, _, ref = line.partition(" ")
+        if size > 4 and ref:
+            refs[ref] = commit
+        i += max(size, 4)
+    return refs
+
+
+def git_refs(url):
+    """Return {ref: commit} of a remote repository."""
+    if url.startswith("http"):
+        try:
+            refs = http_refs(url)
+        except ValueError:
+            refs = None
+        if refs:
+            return refs
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never", GIT_ASKPASS="echo")
+    command = ["git", "-c", "credential.helper=", "ls-remote", "--", url]
+    for attempt in (1, 2):
+        try:
+            with host_slot(url):
+                run = subprocess.run(command, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=45)
+        except subprocess.TimeoutExpired:
+            error = "timeout"
+            continue
+        if run.returncode == 0:
+            refs = {}
+            for line in run.stdout.decode("utf-8", "replace").splitlines():
+                commit, _, ref = line.partition("\t")
+                refs[ref] = commit
+            return refs
+        error = (run.stderr.decode("utf-8", "replace").strip().splitlines() or ["failed"])[-1]
+        error = re.sub(r"^fatal: unable to access '[^']*': ", "", error)
+        if "Failed to connect" in error or "not found" in error:
+            break
+    raise LookupFailed("git ls-remote %s: %s" % (url, error))
+
+
+def git_repository(pkg):
+    """Return (repository URL, tag or commit in use) or None when the site is not a git host."""
+    site = pkg.site
+    m = re.match(r"(https?://(?:www\.)?github\.com/[^/]+/[^/]+?)(?:\.git)?(?:/(.*))?$", site)
+    if not m:
+        m = re.match(r"(https?://[^/]+/.+?)/-/(.*)$", site)
+    if not m:
+        m = re.match(r"(https?://codeberg\.org/[^/]+/[^/]+?)(?:\.git)?(?:/(.*))?$", site)
+    if m:
+        rest = m.group(2) or ""
+        ref = re.match(r"(?:archive|releases/download|releases|raw)/(?:refs/tags/)?(.+?)(?:/downloads.*)?$", rest)
+        tag = ref.group(1) if ref else pkg.version
+        return m.group(1), re.sub(r"\.(tar\.\w+|zip)$", "", tag)
+    if pkg.method == "git" or site.endswith(".git"):
+        return (site, pkg.version) if re.match(r"(https?|git)://", site) else None
+    return None
+
+
+def followed_branch(version, heads):
+    """Guess the branch a commit was taken from: 26.3.3-94-g... is on "26.3", a bare commit on HEAD."""
+    default = next((r for r in ("HEAD", "refs/heads/master", "refs/heads/main") if r in heads), "HEAD")
+    described = DESCRIBE_RE.search(version)
+    parts = split_version(version)
+    if not described or not parts:
+        return default
+    words = version[:described.start()].split("-")
+    main = numbers(parts[1])
+    ranked = []
+    for ref in heads:
+        name, found = ref.replace("refs/heads/", ""), numbers(ref)
+        if re.match(r"(devel|users?|vendors?|wip)/", name):
+            continue
+        if name in words:                       # 22.0rc2-Piers-394-g...
+            return ref
+        if found and found == main[:len(found)]:
+            ranked.append((len(found), "release" in name, -len(name), ref))
+    return max(ranked)[3] if ranked else default
+
+
+def check_git(pkg, url, tag, refs):
+    pkg.origin = "git"
+    tags = {r[10:]: c for r, c in refs.items() if r.startswith("refs/tags/") and not r.endswith("^{}")}
+    tags.update({r[10:-3]: c for r, c in refs.items() if r.endswith("^{}")})
+    described = DESCRIBE_RE.search(tag)
+    commit = described.group(1) if described else tag
+    if SHA_RE.match(commit):
+        if commit not in pkg.version:           # the .mk names a release, but downloads its commit
+            names = [t for t, c in tags.items() if c == commit]
+            if names:
+                pkg.set_latest(names[0], similar_tags(names[0], tags))
+                return True
+            pkg.version = commit
+        heads = {r: c for r, c in refs.items() if r == "HEAD" or r.startswith("refs/heads/")}
+        if any(c.startswith(commit) for c in heads.values()):
+            return True                         # the tip of a branch
+        branch = followed_branch(tag, heads)
+        if branch not in heads:
+            raise LookupFailed("no default branch in %s" % url)
+        pkg.origin = "git commit (%s)" % branch.replace("refs/heads/", "")
+        pkg.latest = heads[branch][:len(commit)]
+        return True
+    similar = similar_tags(tag, tags)
+    if not similar:
+        return False                            # no tag looks like the version: ask elsewhere
+    before, found, after = tag.partition(pkg.version)
+    if found:       # v1.2 -> 1.2 when the .mk has the "v" in the site, not in the version
+        similar = [t[len(before):len(t) - len(after)] for t in similar if t.startswith(before) and t.endswith(after)]
+    pkg.set_latest(pkg.version if found else tag, similar)
+    return True
+
+
+def check_pypi(pkg):
+    project = pkg.source.split("-" + pkg.version)[0]
+    data = get_json("https://pypi.org/pypi/%s/json" % urllib.parse.quote(project))
+    if not data:
+        return False
+    pkg.origin = "pypi"
+    pkg.set_latest(pkg.version, [data["info"]["version"]])
+    return True
+
+
+def check_monitor(pkg, guess):
+    names = [pkg.name] + ([pkg.version_of.lower().replace("_", "-")] if pkg.version_of else [])
+    for name in dict.fromkeys(names):
+        quoted = urllib.parse.quote(name)
+        data = get_json("%s/project/Buildroot/%s" % (MONITOR, quoted))
+        if not data and guess:
+            found = get_json("%s/projects/?pattern=%s" % (MONITOR, quoted)) or {}
+            same = [p for p in found.get("projects", []) if p["name"] == name and p.get("stable_versions")]
+            data = same[0] if len(same) == 1 else None      # several projects share the name: do not guess
+        versions = data and (data.get("stable_versions") or [data.get("version")])
+        if versions and versions[0]:
+            pkg.origin = "monitor"
+            # the first one is the latest; the others only tell the newest of the same major
+            pkg.set_latest(pkg.version, [v for v in versions if v == versions[0] or not is_newer(versions[0], v)])
+            return True
+    return False
+
+
+def check_listing(pkg):
+    before, found, after = pkg.source.partition(pkg.version)
+    shape = same_shape(pkg.version)
+    if not found or not shape:
+        return False
+    page = http_get(pkg.site + "/") or ""
+    pattern = "(?<![A-Za-z0-9_.-])%s(%s)%s(?![A-Za-z0-9.])" % (
+        re.escape(before), shape.pattern.rstrip("$"), re.escape(after))
+    versions = [m.group(1) for m in re.finditer(pattern, urllib.parse.unquote(page))]
+    if not versions:
+        return False
+    pkg.origin = "listing"
+    pkg.set_latest(pkg.version, versions)
+    return True
+
+
+def check(pkg, git_cache):
+    failure = ""
+    steps = []
+    repository = git_repository(pkg)
+    if repository:
+        steps.append(lambda: check_git(pkg, *repository, git_cache[repository[0]].result()))
+    if "files.pythonhosted.org" in pkg.site:
+        steps.append(lambda: check_pypi(pkg))
+    if version_key(pkg.version) and not SHA_RE.match(pkg.version) and not DESCRIBE_RE.search(pkg.version):
+        # an external tree's git repository is often a fork: a project of the same name is another one
+        steps.append(lambda: check_monitor(pkg, guess=not (repository and pkg.tree != "buildroot")))
+        if not repository:
+            steps.append(lambda: check_listing(pkg))
+    for step in steps:
+        try:
+            if step():
+                return
+        except LookupFailed as e:
+            failure = failure or str(e)
+    pkg.origin = ""
+    pkg.problem = failure or "no upstream version found"
+
+
+def copy_from_siblings(packages):
+    """qt6charts and qt6base are both $(QT6_VERSION): what is known of one holds for the other."""
+    known = {p.version_of: p for p in packages if p.version_of and not p.problem}
+    known.update({p.var: p for p in packages if not p.problem})
+    for pkg in packages:
+        other = known.get(pkg.version_of)
+        if pkg.problem and other and other.version == pkg.version:
+            pkg.latest, pkg.same_major, pkg.origin, pkg.problem = other.latest, other.same_major, other.origin, ""
+
+
+def check_all(packages):
+    with ThreadPoolExecutor(24) as git_pool, ThreadPoolExecutor(48) as pool:
+        # one ls-remote per repository, even when several packages come from it
+        urls = {r[0] for r in map(git_repository, packages) if r}
+        # the slowest servers are the small ones: do not leave them for the end
+        git_cache = {url: git_pool.submit(git_refs, url) for url in sorted(urls, key=lambda u: "//github.com/" in u)}
+        jobs = [pool.submit(check, pkg, git_cache) for pkg in sorted(packages, key=lambda p: git_repository(p) is not None)]
+        for count, job in enumerate(jobs, 1):
+            job.result()
+            if sys.stderr.isatty():
+                print("\r%d/%d" % (count, len(jobs)), end="", file=sys.stderr, flush=True)
+    if sys.stderr.isatty():
+        print("\r", end="", file=sys.stderr)
+    copy_from_siblings(packages)
+
+
+# -------------------------------------------------------------------- report --
+
+def print_table(header, rows):
+    def short(text):
+        return re.sub(r"\b(g?[0-9a-f]{12})[0-9a-f]{28}$", r"\1", text)
+    rows = [[short(c) for c in row] for row in rows]
+    widths = [max(len(r[i]) for r in [header] + rows) for i in range(len(header))]
+    for row in [header, ["-" * w for w in widths]] + rows:
+        print("  ".join(c.ljust(w) for c, w in zip(row, widths)).rstrip())
+
+
+def parse_args():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("config", nargs="?", default=DEFAULT_CONFIG, type=Path,
+                    help="configuration to check (default: %s)" % DEFAULT_CONFIG.replace("%", "%%"))
+    ap.add_argument("-b", "--buildroot", default=BR_PATH, type=Path,
+                    help="Buildroot tree to read the versions from (default: the one of this script)")
+    ap.add_argument("-e", "--external", action="append", type=Path,
+                    help="BR2_EXTERNAL tree, instead of those named in the .config (can be repeated)")
+    ap.add_argument("--no-external", action="store_true", help="only the packages of Buildroot itself")
+    ap.add_argument("--no-commits", action="store_true", help="skip the packages pinned to a git commit")
+    ap.add_argument("-p", dest="packages", help="only these packages (comma separated)")
+    ap.add_argument("-o", "--output", type=Path, help="also write the report to this CSV file")
+    ap.add_argument("-v", "--verbose", action="store_true", help="list the packages that could not be checked")
+    return ap.parse_args()
+
+
+def main():
+    args = parse_args()
+    if not args.config.is_file():
+        sys.exit("no such file: %s" % args.config)
+    if not (args.buildroot / "package").is_dir():
+        sys.exit("%s is not a Buildroot tree" % args.buildroot)
+    config = read_config(args.config)
+    trees = [("buildroot", args.buildroot)]
+    if args.external:
+        trees += [(e.name, e) for e in args.external]
+    elif not args.no_external:
+        trees += [(n.lower(), p) for n, p in external_trees(config, args.config.absolute())]
+
+    for name, path in trees:
+        print("Reading %s: %s" % (name, path), file=sys.stderr)
+    packages, used = load_packages(config, trees)
+    if args.packages:
+        wanted = set(args.packages.split(","))
+        for name in sorted(wanted - used):
+            print("warning: %s is not used by this configuration" % name, file=sys.stderr)
+        used &= wanted
+
+    selected = sorted((packages[n] for n in used), key=lambda p: (p.tree != "buildroot", p.tree, p.name))
+    # virtual packages and those that only install local files have no version or no site
+    selected = [p for p in selected if p.version and re.match(r"\w+://", p.site) and not KEEP_RE.match(p.name)]
+    if args.no_commits:
+        selected = [p for p in selected if not SHA_RE.match(p.version) and not DESCRIBE_RE.search(p.version)]
+    print("Checking %d packages ..." % len(selected), file=sys.stderr)
+    check_all(selected)
+
+    outdated = [p for p in selected if p.outdated]
+    failed = [p for p in selected if p.problem]
+    header = ["Package", "Current", "Latest", "Same major", "Tree", "Source"]
+    rows = [[p.name, p.version, p.latest, p.same_major or "", p.tree, p.origin] for p in outdated]
+    if rows:
+        print_table(header, rows)
+    if args.verbose and failed:
+        print("\nNot checked:")
+        print_table(["Package", "Current", "Reason"], [[p.name, p.version, p.problem] for p in failed])
+    if args.output:
+        with open(args.output, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows([header] + rows)
+    kinds = Counter(p.origin.startswith("git commit") for p in outdated)
+    print("\n%d outdated (%d releases, %d newer commits), %d up to date, %d could not be checked%s"
+          % (len(outdated), kinds[False], kinds[True], len(selected) - len(outdated) - len(failed), len(failed),
+             "" if args.verbose or not failed else " (-v lists them)"))
+
+
+if __name__ == "__main__":
+    main()
