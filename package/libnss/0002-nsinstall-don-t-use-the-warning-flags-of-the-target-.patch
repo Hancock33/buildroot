@@ -1,0 +1,20 @@
+nsinstall: don't use the warning flags of the target compiler
+
+nsinstall is built with NATIVE_CC, but the warning flags are selected
+for CC. If CC is clang and NATIVE_CC is gcc, the build fails:
+
+  gcc: error: unrecognized command-line option '-Qunused-arguments'
+
+Upstream: not submitted
+
+--- a/nss/coreconf/nsinstall/Makefile
++++ b/nss/coreconf/nsinstall/Makefile
+@@ -28,6 +28,8 @@
+ 
+ ifdef NATIVE_CC
+ CC=$(NATIVE_CC)
++# These were selected for the target compiler
++WARNING_CFLAGS=
+ endif
+ 
+ ifdef NATIVE_FLAGS
