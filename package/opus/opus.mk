@@ -15,16 +15,11 @@ OPUS_CONF_ENV = CFLAGS="$(OPUS_CFLAGS)"
 OPUS_CONF_OPTS = -DOPUS_CUSTOM_MODES=ON
 
 ifeq ($(BR2_PACKAGE_OPUS_FIXED_POINT),y)
-OPUS_CONF_OPTS += -DOPUS_FLOAT_APPROX=ON
+OPUS_CONF_OPTS += -DOPUS_FIXED_POINT=ON
 endif
 
 ifeq ($(BR2_OPTIMIZE_FAST),y)
-OPUS_CONF_OPTS += --enable-float-approx
-endif
-
-
-ifeq ($(BR2_X86_CPU_HAS_MMX),y)
-OPUS_CONF_OPTS += -DOPUS_CHECK_ASM=ON
+OPUS_CONF_OPTS += -DOPUS_FLOAT_APPROX=ON
 endif
 
 # We also disable assembly in case we have a soft-float ABI (opus has
