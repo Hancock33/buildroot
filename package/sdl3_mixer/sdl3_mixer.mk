@@ -16,6 +16,7 @@ SDL3_MIXER_DEPENDENCIES = sdl3 host-pkgconf
 
 # AIFF, AU, VOC and WAVE, plus the bundled dr_flac, dr_mp3, stb_vorbis and
 # timidity decoders, need no dependency and are left enabled by default.
+# game-music-emu is not packaged.
 # STRICT makes the build fail when a decoder we asked for cannot find its
 # library, instead of silently dropping it. DEPS_SHARED=OFF links the
 # decoder libraries directly rather than dlopen()ing them at runtime.
@@ -23,16 +24,10 @@ SDL3_MIXER_CONF_OPTS = \
 	-DSDLMIXER_VENDORED=OFF \
 	-DSDLMIXER_DEPS_SHARED=OFF \
 	-DSDLMIXER_STRICT=ON \
+	-DSDLMIXER_GME=OFF \
 	-DSDLMIXER_TESTS=OFF \
 	-DSDLMIXER_EXAMPLES=OFF \
 	-DSDLMIXER_INSTALL_MAN=OFF
-
-ifeq ($(BR2_PACKAGE_GAME_MUSIC_EMU),y)
-SDL3_MIXER_CONF_OPTS += -DSDLMIXER_GME=ON
-SDL3_MIXER_DEPENDENCIES += game-music-emu
-else
-SDL3_MIXER_CONF_OPTS += -DSDLMIXER_GME=OFF
-endif
 
 # MOD playback goes through libxmp; libxmp-lite is not packaged.
 ifeq ($(BR2_PACKAGE_LIBXMP),y)
