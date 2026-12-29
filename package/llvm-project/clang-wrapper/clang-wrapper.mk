@@ -47,12 +47,16 @@ endef
 
 # ccache detects the type of compiler from the name of the real file, so it
 # must contain "clang".
+# cmake only looks for the tools with the same prefix as the compiler: it needs
+# clang-scan-deps for C++20 modules, llvm-ar and llvm-ranlib for LTO.
 define HOST_CLANG_WRAPPER_INSTALL_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/toolchain-wrapper \
 		$(HOST_DIR)/bin/toolchain-wrapper-clang
 	$(foreach t,clang clang++ clang-cpp,\
 		ln -snf toolchain-wrapper-clang \
 			$(HOST_DIR)/bin/$(GNU_TARGET_NAME)-$(t)$(sep))
+	$(foreach t,clang-scan-deps llvm-ar llvm-ranlib,\
+		ln -snf $(t) $(HOST_DIR)/bin/$(GNU_TARGET_NAME)-$(t)$(sep))
 endef
 
 $(eval $(host-generic-package))
