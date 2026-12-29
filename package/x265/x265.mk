@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-X265_VERSION = 4.3
+X265_VERSION = 4.4
 X265_SOURCE = x265_$(X265_VERSION).tar.gz
 X265_SITE = https://github.com/Multicorewareinc/x265/releases/download/$(X265_VERSION)
 X265_LICENSE = GPL-2.0+
