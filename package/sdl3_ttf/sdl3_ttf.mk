@@ -26,13 +26,6 @@ else
 SDL3_TTF_CONF_OPTS += -DSDLTTF_HARFBUZZ=OFF
 endif
 
-ifeq ($(BR2_PACKAGE_PLUTOSVG),y)
-SDL3_TTF_DEPENDENCIES += plutosvg
-SDL3_TTF_CONF_OPTS += -DSDLTTF_PLUTOSVG=ON
-else
-SDL3_TTF_CONF_OPTS += -DSDLTTF_PLUTOSVG=OFF
-endif
-
 # plutosvg renders the SVG glyphs in a colour emoji font, through the
 # FreeType OpenType-SVG hooks. Without it those glyphs are skipped and the
 # rest of the font still renders.
