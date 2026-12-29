@@ -83,7 +83,7 @@ config BR2_TARGET_COMPILER_CLANG_SUPPORTS
 
 choice
 	prompt "Default target compiler"
-	default BR2_TARGET_COMPILER_GCC
+	default BR2_TARGET_COMPILER_CLANG
 	depends on BR2_TARGET_COMPILER_CLANG_SUPPORTS
 	help
 	  Select the C and C++ compiler used to build the target
