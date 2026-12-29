@@ -108,11 +108,6 @@ KODI_CORE_PLATFORM_NAME += gbm
 KODI_DEPENDENCIES += libdisplay-info libgbm libinput libxkbcommon
 endif
 
-ifeq ($(BR2_ARCH_IS_64),y)
-KODI_CONF_OPTS += -DCMAKE_C_COMPILER=$(HOST_DIR)/bin/$(GNU_TARGET_NAME)-gcc
-KODI_CONF_OPTS += -DCMAKE_CXX_COMPILER=$(HOST_DIR)/bin/$(GNU_TARGET_NAME)-g++
-endif
-
 ifeq ($(BR2_PACKAGE_KODI_PLATFORM_SUPPORTS_WAYLAND),y)
 KODI_CONF_OPTS += \
 	-DWAYLANDPP_PROTOCOLS_DIR=$(STAGING_DIR)/usr/share/waylandpp/protocols
