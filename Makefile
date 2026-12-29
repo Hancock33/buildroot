@@ -787,7 +787,7 @@ target-finalize: $(PACKAGES) $(TARGET_DIR) host-finalize
 	find $(TARGET_DIR)/usr/{lib,share}/ -name '*.cmake' -print0 | xargs -0 -r rm -f
 	find $(TARGET_DIR)/lib/ $(TARGET_DIR)/usr/lib/ $(TARGET_DIR)/usr/libexec/ \
 		\( -name '*.a' -o -name '*.la' -o -name '*.prl' \) -print0 | xargs -0 -r rm -f
-	find $(TARGET_DIR)/usr/lib/python*/ -name 'test*' -print0 | xargs -0 -r rm -rf
+	find $(TARGET_DIR)/usr/lib/python*/ -type d \( -name test -o -name tests \) -print0 | xargs -0 -r rm -rf
 ifneq ($(BR2_PACKAGE_GDB),y)
 	rm -rf $(TARGET_DIR)/usr/share/gdb
 endif
