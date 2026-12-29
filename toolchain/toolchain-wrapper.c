@@ -46,6 +46,13 @@ static char *predef_args[] = {
 #endif
 	path,
 	"--sysroot", sysroot,
+#ifdef BR_CLANG_PREFIX
+	/* This wrapper passes linker options when compiling, and packages pass
+	 * options that only gcc knows. Don't let this break -Werror. */
+	"-Qunused-arguments",
+	"-Wno-unknown-warning-option",
+	"-Wno-ignored-optimization-argument",
+#endif
 #ifdef BR_CLANG_CONFIG_FILE
 	BR_CLANG_CONFIG_FILE,
 #endif
@@ -135,6 +142,70 @@ static const struct str_len_s unsafe_opts[] = {
 	STR_LEN(-L),
 	{ NULL, 0 },
 };
+
+#ifdef BR_CLANG_PREFIX
+/* gcc optimization options that are errors with clang, without the leading
+ * -f or -fno-. Those ending with '*' match any option with that prefix.
+ */
+static const char *gcc_only_opts[] = {
+	"allow-store-data-races",
+	"conserve-stack",
+	"devirtualize-at-ltrans",
+	"graphite*",
+	"ipa-*",
+	"ira-*",
+	"loop-block",
+	"loop-nest-optimize",
+	"loop-parallelize-all",
+	"loop-strip-mine",
+	"lto-compression-level=*",
+	"lto-partition=*",
+	"tree-loop-distribut*",
+	"var-tracking*",
+	NULL,
+};
+
+static bool is_gcc_only_opt(const char *arg)
+{
+	const char **opt;
+
+	if (strncmp(arg, "-f", strlen("-f")))
+		return false;
+	arg += strlen("-f");
+	if (!strncmp(arg, "no-", strlen("no-")))
+		arg += strlen("no-");
+
+	for (opt = gcc_only_opts; *opt; opt++) {
+		size_t len = strlen(*opt);
+
+		if ((*opt)[len - 1] == '*') {
+			if (!strncmp(arg, *opt, len - 1))
+				return true;
+		} else if (!strcmp(arg, *opt))
+			return true;
+	}
+	return false;
+}
+
+/* Adapt the options in the NULL-terminated args to clang */
+static void fixup_clang_args(char **args)
+{
+	char **in, **out;
+
+	for (in = out = args; *in; in++) {
+		if (is_gcc_only_opt(*in))
+			continue;
+		/* clang doesn't support a number of LTO jobs */
+		if (!strncmp(*in, "-flto=", strlen("-flto=")) &&
+		    (*in)[strlen("-flto=")] >= '0' &&
+		    (*in)[strlen("-flto=")] <= '9')
+			*out++ = "-flto";
+		else
+			*out++ = *in;
+	}
+	*out = NULL;
+}
+#endif /* BR_CLANG_PREFIX */
 
 /* Check if path is unsafe for cross-compilation. Unsafe paths are those
  * pointing to the standard native include or library paths.
@@ -290,7 +361,12 @@ int main(int argc, char **argv)
 	}
 
 	/* Fill in the relative paths */
-#ifdef BR_CROSS_PATH_REL
+#ifdef BR_CLANG_PREFIX
+	/* The real clang is not prefixed by the target tuple */
+	if (!strncmp(basename, BR_CLANG_PREFIX, strlen(BR_CLANG_PREFIX)))
+		basename += strlen(BR_CLANG_PREFIX);
+	ret = snprintf(path, sizeof(path), "%s/bin/%s", absbasedir, basename);
+#elif defined(BR_CROSS_PATH_REL)
 	ret = snprintf(path, sizeof(path), "%s/" BR_CROSS_PATH_REL "/%s" BR_CROSS_PATH_SUFFIX, absbasedir, basename);
 #elif defined(BR_CROSS_PATH_ABS)
 	ret = snprintf(path, sizeof(path), BR_CROSS_PATH_ABS "/%s" BR_CROSS_PATH_SUFFIX, basename);
@@ -413,6 +489,21 @@ int main(int argc, char **argv)
 		*cur++ = "-Wno-builtin-macro-redefined";
 	}
 
+#if defined(BR_CLANG_PREFIX) && !defined(BR2_PIC_PIE)
+	/* Unlike our gcc, clang generates PIE by default. Disable it, to be
+	 * able to link with static libraries built by gcc. The options of the
+	 * caller come later, so they override these ones, but clang refuses
+	 * to mix -no-pie and -static-pie.
+	 */
+	*cur++ = "-fno-pie";
+	for (i = 1; i < argc; i++) {
+		if (!strcmp(argv[i], "-static-pie"))
+			break;
+	}
+	if (i == argc)
+		*cur++ = "-no-pie";
+#endif
+
 #ifdef BR2_PIC_PIE
 	/* Patterned after Fedora/Gentoo hardening approaches.
 	 * https://fedoraproject.org/wiki/Changes/Harden_All_Packages
@@ -501,6 +592,10 @@ int main(int argc, char **argv)
 
 	/* append forward args and terminating NULL */
 	memcpy(&args[n_args], &argv[1], sizeof(char *) * argc);
+
+#ifdef BR_CLANG_PREFIX
+	fixup_clang_args(args);
+#endif
 
 	exec_args = args;
 #ifdef BR_CCACHE

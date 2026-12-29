@@ -770,6 +770,9 @@ $(2)_ADD_TOOLCHAIN_DEPENDENCY	?= YES
 $(2)_ADD_SKELETON_DEPENDENCY	?= YES
 $(2)_ADD_CCACHE_DEPENDENCY	?= YES
 
+# Set this variable to 'YES' when a target package can't be built with clang.
+# It is the default for the kernel and the bootloaders.
+$(2)_USE_GCC ?= $$(if $$(filter boot/% linux,$$($(2)_PKGDIR)),YES,NO)
 
 ifeq ($(4),target)
 ifeq ($$($(2)_ADD_SKELETON_DEPENDENCY),YES)
@@ -777,6 +780,11 @@ $(2)_DEPENDENCIES += skeleton
 endif
 ifeq ($$($(2)_ADD_TOOLCHAIN_DEPENDENCY),YES)
 $(2)_DEPENDENCIES += toolchain
+# The packages the toolchain depends on are always built with gcc.
+ifeq ($$(BR2_TARGET_COMPILER_CLANG):$$($(2)_USE_GCC),y:NO)
+$(2)_BUILT_WITH_CLANG = YES
+$(2)_DEPENDENCIES += host-clang-wrapper
+endif
 endif
 endif
 

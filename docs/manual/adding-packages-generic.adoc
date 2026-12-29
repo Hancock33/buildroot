@@ -416,6 +416,12 @@ not and can not work as people would expect it should:
   variable are executed to install the package into the images
   directory.
 
+* +LIBFOO_USE_GCC+ can be set to +YES+ or +NO+ (default). If set to
+  +YES+, the target package is built with gcc even when clang is selected
+  as the default target compiler (+BR2_TARGET_COMPILER_CLANG+). Use it for
+  packages that don't build or don't work with clang. The Linux kernel and
+  the bootloaders in +boot/+ use gcc by default.
+
 * +LIBFOO_CONFIG_SCRIPTS+ lists the names of the files in
   '$(STAGING_DIR)/usr/bin' that need some special fixing to make them
   cross-compiling friendly. Multiple file names separated by space can
