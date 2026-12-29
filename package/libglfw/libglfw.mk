@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBGLFW_VERSION = ed6452b13c76f7b4da216a9952bc7837aeb0f031
+LIBGLFW_VERSION = 92dcf4ce74f2e2554a98fea09be7c705c17daa5a
 LIBGLFW_SITE = $(call github,glfw,glfw,$(LIBGLFW_VERSION))
 LIBGLFW_INSTALL_STAGING = YES
 LIBGLFW_LICENSE = Zlib
