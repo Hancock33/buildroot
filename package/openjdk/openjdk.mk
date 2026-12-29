@@ -29,6 +29,10 @@ OPENJDK_LICENSE = GPL-2.0+ with exception
 OPENJDK_LICENSE_FILES = LICENSE
 OPENJDK_INSTALL_STAGING = YES
 
+# configure requires the build and target compilers to be of the same
+# type, and the build compiler is gcc.
+OPENJDK_USE_GCC = YES
+
 OPENJDK_DEPENDENCIES = \
 	host-gawk \
 	host-openjdk-bin \
