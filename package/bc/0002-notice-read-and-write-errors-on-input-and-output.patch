@@ -494,7 +494,7 @@ index f84f4fc87336..9d4553a14b37 100644
  }
  
  
-@@ -1733,6 +1735,28 @@ pv (char *name, unsigned char *num, int len)
+@@ -1733,6 +1735,26 @@ pv (char *name, unsigned char *num, int len)
    printf ("%s=", name);
    for (i=0; i<len; i++) printf ("%c",BCD_CHAR(num[i]));
    printf ("\n");
@@ -505,8 +505,7 @@ index f84f4fc87336..9d4553a14b37 100644
 +
 +/* check ferror() status and if so die */
 +void
-+checkferror_input (fp)
-+	FILE *fp;
++checkferror_input (FILE *fp)
 +{
 +	if (ferror(fp)) {
 +		perror("dc: could not read input file");
@@ -515,8 +514,7 @@ index f84f4fc87336..9d4553a14b37 100644
 +}
 +
 +void
-+checkferror_output (fp)
-+	FILE *fp;
++checkferror_output (FILE *fp)
 +{
 +	if (ferror(fp)) {
 +		perror("dc: could not write output file");
