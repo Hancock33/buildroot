@@ -1,0 +1,20 @@
+colcomp: use a function prototype
+
+Old-style function definitions were removed in C23, which autoconf
+selects if the compiler supports it, and clang rejects them.
+
+Upstream: not submitted
+
+--- a/sntp/libpkgver/colcomp.c
++++ b/sntp/libpkgver/colcomp.c
+@@ -34,9 +34,7 @@
+ 
+ 
+ int 
+-colcomp (s1, s2)
+-     register char *s1;
+-     register char *s2;
++colcomp (register char *s1, register char *s2)
+ {
+   int hilo = 0;			/* comparison value */
+ 

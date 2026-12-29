@@ -1,0 +1,61 @@
+openldap.m4: use function prototypes
+
+The thread test programs have old-style function definitions. They were
+removed in C23, which autoconf selects if the compiler supports it, and
+clang rejects them:
+
+  conftest.c:179:19: error: unknown type name 'p'
+    179 | static void *task(p)
+
+All thread checks then fail:
+
+  configure: error: could not locate usable POSIX Threads
+
+Upstream: not submitted
+
+--- a/sntp/m4/openldap-thread-check.m4
++++ b/sntp/m4/openldap-thread-check.m4
+@@ -328,8 +328,7 @@
+ 
+ static int fildes[2];
+ 
+-static void *task(p)
+-	void *p;
++static void *task(void *p)
+ {
+ 	int i;
+ 	struct timeval tv;
+@@ -353,9 +352,7 @@
+ 	exit(0); /* if we exit here, the select blocked the whole process */
+ }
+ 
+-int main(argc, argv)
+-	int argc;
+-	char **argv;
++int main(int argc, char **argv)
+ {
+ 	pthread_t t;
+ 
+--- a/sntp/m4/openldap.m4
++++ b/sntp/m4/openldap.m4
+@@ -610,8 +610,7 @@
+ #define NULL (void*)0
+ #endif
+ 
+-static void *task(p)
+-	void *p;
++static void *task(void *p)
+ {
+ 	return (void *) (p == NULL);
+ }
+@@ -667,9 +666,7 @@
+ AC_DEFUN([OL_PTHREAD_TEST_PROGRAM], [
+ AC_LANG_SOURCE([OL_PTHREAD_TEST_INCLUDES
+ 
+-int main(argc, argv)
+-	int argc;
+-	char **argv;
++int main(int argc, char **argv)
+ {
+ OL_PTHREAD_TEST_FUNCTION
+ }
