@@ -728,8 +728,9 @@ $(TARGETS_ROOTFS): target-finalize
 # Avoid the rootfs name leaking down the dependency chain
 target-finalize: ROOTFS=
 
-# batocera - don't combine the file lists of all packages, only graph-size uses
-# the result. The staging and host lists aren't made either, see pkg-generic.mk.
+# batocera - don't combine the file lists of all packages in each build, only
+# graph-size uses the result and it does that itself. The staging and host lists
+# aren't made either, see pkg-generic.mk.
 #TARGET_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list.txt))
 #HOST_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list-host.txt))
 #STAGING_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list-staging.txt))
@@ -928,6 +929,9 @@ graph-depends: graph-depends-requirements
 .PHONY: graph-size
 graph-size:
 	$(Q)mkdir -p $(GRAPHS_DIR)
+# batocera - combine the file lists here instead of in target-finalize
+	$(Q)find $(BUILD_DIR) -mindepth 2 -maxdepth 2 -name .files-list.txt \
+		-exec cat {} + > $(BUILD_DIR)/packages-file-list.txt
 	$(Q)$(TOPDIR)/support/scripts/size-stats --builddir $(BASE_DIR) \
 		--graph $(GRAPHS_DIR)/graph-size.$(BR_GRAPH_OUT) \
 		--file-size-csv $(GRAPHS_DIR)/file-size-stats.csv \
