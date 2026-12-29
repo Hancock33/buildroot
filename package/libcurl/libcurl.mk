@@ -70,8 +70,12 @@ ifeq ($(BR2_PACKAGE_LIBCURL_OPENSSL),y)
 LIBCURL_DEPENDENCIES += openssl
 LIBCURL_CONF_OPTS += \
 	-DCURL_USE_OPENSSL=ON \
-	-DCURL_CA_PATH=/etc/ssl/certs \
-	-DCURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+	-DCURL_CA_PATH=/etc/ssl/certs
+ifeq ($(BR2_PACKAGE_CA_CERTIFICATES),y)
+LIBCURL_CONF_OPTS += -DCURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+else
+LIBCURL_CONF_OPTS += -DCURL_CA_BUNDLE=none
+endif
 else
 LIBCURL_CONF_OPTS += -DCURL_USE_OPENSSL=OFF
 endif
@@ -97,9 +101,10 @@ LIBCURL_CONF_OPTS += -DCURL_USE_MBEDTLS=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_LIBCURL_WOLFSSL),y)
-LIBCURL_CONF_OPTS += \
-	-DCURL_USE_WOLFSSL=ON \
-	-DCURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+LIBCURL_CONF_OPTS += -DCURL_USE_WOLFSSL=ON
+ifeq ($(BR2_PACKAGE_CA_CERTIFICATES),y)
+LIBCURL_CONF_OPTS += -DCURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+endif
 LIBCURL_DEPENDENCIES += wolfssl
 else
 LIBCURL_CONF_OPTS += -DCURL_USE_WOLFSSL=OFF
