@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBUTP_VERSION = c95738b1a6644b919e5b64d3ea9736cfc5894e0b
+LIBUTP_VERSION = 490874c44a2ecf914404b0a20e043c9755fff47b
 LIBUTP_SITE = $(call github,transmission,libutp,$(LIBUTP_VERSION))
 LIBUTP_LICENSE = MIT
 LIBUTP_LICENSE_FILES = LICENSE
