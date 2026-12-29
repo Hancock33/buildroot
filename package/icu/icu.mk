@@ -76,5 +76,8 @@ define ICU_REMOVE_DEV_FILES
 endef
 ICU_POST_INSTALL_TARGET_HOOKS += ICU_REMOVE_DEV_FILES
 
+# The target package uses the build directory of the host package
+HOST_ICU_SDK_STAMPS = NO
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))

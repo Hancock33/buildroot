@@ -24,5 +24,8 @@ HOST_SPIRV_TOOLS_CONF_OPTS = \
 	-DSPIRV_SKIP_TESTS=ON \
 	-DSPIRV_WERROR=OFF
 
+# host-shaderc, in the batocera tree, uses the build directory of the host package
+HOST_SPIRV_TOOLS_SDK_STAMPS = NO
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))

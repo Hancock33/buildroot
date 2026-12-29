@@ -40,5 +40,8 @@ else
 DBUS_CPP_CONF_OPTS += --disable-glib
 endif
 
+# The target package uses the build directory of the host package
+HOST_DBUS_CPP_SDK_STAMPS = NO
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))

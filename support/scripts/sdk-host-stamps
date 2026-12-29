@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+
+# Save the stamp files of the host packages in the SDK, or restore them from
+# an SDK extracted as the host directory of a new build, so that this build
+# does not build these host packages again.
+#
+# Usage: sdk-host-stamps save|restore <package>:<build directory name>...
+#
+# Environment:
+#   HOST_DIR         host directory
+#   BUILD_DIR        build directory
+#   PER_PACKAGE_DIR  per-package directory, empty when not used
+
+set -e
+shopt -s nullglob
+
+die() {
+	echo "ERROR: $*" >&2
+	exit 1
+}
+
+save() {
+	local pkg dir count=0
+
+	rm -rf "${STAMPS_DIR}"
+	mkdir -p "${STAMPS_DIR}"
+	for pkg; do
+		dir="${pkg#*:}"
+		[ -e "${BUILD_DIR}/${dir}/.stamp_installed" ] || continue
+		mkdir -p "${STAMPS_DIR}/${dir}"
+		# Keep the timestamps: make compares the stamps of a package
+		cp -p "${BUILD_DIR}/${dir}"/.stamp_* "${STAMPS_DIR}/${dir}/"
+		count=$((count + 1))
+	done
+	echo "Saved the stamps of ${count} host packages"
+}
+
+# Each package copies the per-package directories of its dependencies, and
+# they all depend on host-skeleton. So give it the content of the SDK.
+seed_per_package() {
+	local dest="${PER_PACKAGE_DIR}/host-skeleton/host" file
+
+	mkdir -p "${dest%/*}"
+	cp -al "${HOST_DIR}" "${dest}"
+	while read -r file; do
+		[ -f "${dest}/${file}" ] || continue
+		sed -i "s|${SDK_LOCATION}|${dest}|g" "${dest}/${file}"
+	done < "${HOST_DIR}/share/buildroot/sdk-relocs"
+}
+
+restore() {
+	local pkg name dir count=0 missing=()
+
+	[ -d "${STAMPS_DIR}" ] || \
+		die "no host package stamps in ${HOST_DIR}, extract the SDK there first"
+	SDK_LOCATION="$(cat "${HOST_DIR}/share/buildroot/sdk-location")"
+	[ "$(readlink -f "${SDK_LOCATION}")" = "$(readlink -f "${HOST_DIR}")" ] || \
+		die "the SDK is not relocated, run ${HOST_DIR}/relocate-sdk.sh first"
+
+	if [ -n "${PER_PACKAGE_DIR}" ]; then
+		[ ! -e "${PER_PACKAGE_DIR}" ] || \
+			die "${PER_PACKAGE_DIR} exists, stamps can only be restored in a new build"
+		seed_per_package
+	fi
+
+	for pkg; do
+		name="${pkg%%:*}"
+		dir="${pkg#*:}"
+		# Never touch a package that this build already started
+		[ ! -e "${BUILD_DIR}/${dir}" ] || continue
+		if [ ! -e "${STAMPS_DIR}/${dir}/.stamp_installed" ]; then
+			missing+=("${dir}")
+			continue
+		fi
+		mkdir -p "${BUILD_DIR}/${dir}"
+		cp -p "${STAMPS_DIR}/${dir}"/.stamp_* "${BUILD_DIR}/${dir}/"
+		if [ -n "${PER_PACKAGE_DIR}" ]; then
+			mkdir -p "${PER_PACKAGE_DIR}/${name}/host" \
+				"${PER_PACKAGE_DIR}/${name}/target"
+		fi
+		count=$((count + 1))
+	done
+
+	echo "Restored the stamps of ${count} host packages"
+	if [ ${#missing[@]} -ne 0 ]; then
+		echo "Not in the SDK, will be built: ${missing[*]}"
+	fi
+}
+
+[ -n "${HOST_DIR}" ] || die "HOST_DIR is not set"
+[ -n "${BUILD_DIR}" ] || die "BUILD_DIR is not set"
+STAMPS_DIR="${HOST_DIR}/share/buildroot/host-stamps"
+
+action="${1}"
+shift
+case "${action}" in
+	save|restore) "${action}" "${@}";;
+	*) die "unknown action '${action}'";;
+esac

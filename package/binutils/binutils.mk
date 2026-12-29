@@ -210,5 +210,10 @@ define HOST_BINUTILS_INSTALL_SYSROOT_TOOLS
 endef
 HOST_BINUTILS_POST_INSTALL_HOOKS += HOST_BINUTILS_INSTALL_SYSROOT_TOOLS
 
+# llvm uses headers from the build directory of host-binutils
+ifeq ($(BR2_PACKAGE_LLVM),y)
+HOST_BINUTILS_SDK_STAMPS = NO
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))

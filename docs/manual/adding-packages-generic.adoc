@@ -373,6 +373,10 @@ not and can not work as people would expect it should:
   when extracting the archive. Each item from that list is passed as
   a tar's +--exclude+ option. By default, empty.
 
+* +HOST_LIBFOO_SDK_STAMPS+ can be set to +NO+ to always build the host
+  package, even after +make restore-sdk-stamps+. This is needed when
+  another package uses files from the build directory of the host package.
+
 * +LIBFOO_DEPENDENCIES+ lists the dependencies (in terms of package
   name) that are required for the current target package to
   compile. These dependencies are guaranteed to be compiled and

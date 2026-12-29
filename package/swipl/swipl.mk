@@ -58,5 +58,8 @@ ifeq ($(BR2_PACKAGE_NCURSES),y)
 SWIPL_DEPENDENCIES += ncurses
 endif
 
+# The target package uses the build directory of the host package
+HOST_SWIPL_SDK_STAMPS = NO
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))

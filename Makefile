@@ -606,6 +606,29 @@ prepare: $(BUILD_DIR)/buildroot-config/auto.conf
 .PHONY: world
 world: target-post-image
 
+# The enabled host packages, as <package>:<build directory name>. Overridden
+# packages are left out: their version does not tell what was built.
+SDK_HOST_PACKAGES = $(foreach p,\
+	$(sort $(filter host-%,$(foreach i,$(PACKAGES),\
+		$(i) $($(call UPPERCASE,$(i))_FINAL_RECURSIVE_DEPENDENCIES)))),\
+	$(if $($(call UPPERCASE,$(p))_OVERRIDE_SRCDIR),,\
+		$(p):$(notdir $($(call UPPERCASE,$(p))_DIR))))
+
+# Same, without the packages whose build directory is used by other packages
+SDK_RESTORE_HOST_PACKAGES = $(foreach p,$(SDK_HOST_PACKAGES),\
+	$(if $(filter NO,$($(call UPPERCASE,$(firstword $(subst :, ,$(p))))_SDK_STAMPS)),,$(p)))
+
+SDK_HOST_STAMPS = \
+	HOST_DIR=$(HOST_DIR) \
+	BUILD_DIR=$(BUILD_DIR) \
+	PER_PACKAGE_DIR=$(if $(BR2_PER_PACKAGE_DIRECTORIES),$(PER_PACKAGE_DIR)) \
+	$(TOPDIR)/support/scripts/sdk-host-stamps
+
+.PHONY: restore-sdk-stamps
+restore-sdk-stamps:
+	@$(call MESSAGE,"Restoring the host package stamps from the SDK")
+	$(Q)$(SDK_HOST_STAMPS) restore $(SDK_RESTORE_HOST_PACKAGES)
+
 .PHONY: prepare-sdk
 prepare-sdk: world
 	@$(call MESSAGE,"Preparing the SDK")
@@ -622,6 +645,7 @@ prepare-sdk: world
 		done \
 	) | sed -e 's|^$(HOST_DIR)|.|g' | LC_ALL=C sort > $(HOST_DIR)/share/buildroot/sdk-relocs
 	echo $(HOST_DIR) > $(HOST_DIR)/share/buildroot/sdk-location
+	$(Q)$(SDK_HOST_STAMPS) save $(SDK_HOST_PACKAGES)
 
 BR2_SDK_PREFIX ?= $(GNU_TARGET_NAME)_sdk-buildroot
 .PHONY: sdk
@@ -1180,6 +1204,8 @@ help:
 	@echo '  all                    - make world'
 	@echo '  toolchain              - build toolchain'
 	@echo '  sdk                    - build relocatable SDK'
+	@echo '  restore-sdk-stamps     - do not rebuild the host packages of an SDK extracted'
+	@echo '                             as the host directory'
 	@echo
 	@echo 'Configuration:'
 	@echo '  menuconfig             - interactive curses-based configurator'

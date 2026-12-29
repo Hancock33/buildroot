@@ -345,4 +345,7 @@ define HOST_ASTERISK_INSTALL_CMDS
 		$(HOST_DIR)/bin/asterisk-menuselect
 endef
 
+# The target package uses the build directory of the host package
+HOST_ASTERISK_SDK_STAMPS = NO
+
 $(eval $(host-autotools-package))

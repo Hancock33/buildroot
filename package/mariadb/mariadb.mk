@@ -177,5 +177,8 @@ endef
 
 HOST_MARIADB_PRE_CONFIGURE_HOOKS += MARIADB_HOST_GSSAPI
 
+# The target package uses the build directory of the host package
+HOST_MARIADB_SDK_STAMPS = NO
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))

@@ -33,6 +33,26 @@ or will be generating the tarball on your own), Buildroot also allows
 you to just prepare the SDK with +make prepare-sdk+ without actually
 generating a tarball.
 
+The SDK also contains the stamp files of the host packages. A new build
+can use them to avoid building these host packages again. In a new output
+directory, with the configuration in place and before building anything:
+
+----
+$ mkdir -p output/host
+$ tar xf <TARGET-TUPLE>_sdk-buildroot.tar.gz --strip-components=1 -C output/host
+$ output/host/relocate-sdk.sh
+$ make restore-sdk-stamps
+$ make
+----
+
+Only the host packages are skipped, the target packages are still built.
+Host packages that are missing from the SDK, or have another version, are
+built as usual. Other changes are not detected: use the same Buildroot
+tree and a similar configuration for both builds, on a similar build
+machine. As the sources of the skipped packages are not extracted, run
++make host-<pkg>-dirclean+ before rebuilding one of them, and do not use
+such a build for +make legal-info+.
+
 For your convenience, by selecting the option
 +BR2_PACKAGE_HOST_ENVIRONMENT_SETUP+, you can get a
 +environment-setup+ script installed in +output/host/+ and therefore
