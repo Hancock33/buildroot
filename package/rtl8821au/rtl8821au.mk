@@ -18,10 +18,9 @@ define RTL8821AU_LINUX_CONFIG_FIXUPS
 	$(call KCONFIG_ENABLE_OPT,CONFIG_USB)
 endef
 
+# batocera: setting KVER breaks top level parallelization
 RTL8821AU_MODULE_MAKE_OPTS = \
 	CONFIG_RTL8812AU_8821AU=m \
-# batocera: setting KVER breaks top level parallelization
-	#KVER=$(LINUX_VERSION_PROBED)
 	USER_EXTRA_CFLAGS="-DCONFIG_$(call qstrip,$(BR2_ENDIAN))_ENDIAN \
 		-Wno-error"
 

@@ -15,11 +15,10 @@ RTL8723DS_USER_EXTRA_CFLAGS = \
 	-DRTW_USE_CFG80211_STA_EVENT \
 	-Wno-error
 
+# batocera: setting KVER breaks top level parallelization
 RTL8723DS_MODULE_MAKE_OPTS = \
 	CONFIG_PLATFORM_I386_PC=n \
 	CONFIG_RTL8723DS=m \
-	#setting KVER breaks top level parallelization
-	#KVER=$(LINUX_VERSION_PROBED) \
 	KSRC=$(LINUX_DIR) \
 	USER_EXTRA_CFLAGS="$(RTL8723DS_USER_EXTRA_CFLAGS)"
 

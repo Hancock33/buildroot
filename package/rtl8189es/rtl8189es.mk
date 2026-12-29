@@ -8,10 +8,9 @@ RTL8189ES_VERSION = d4303dc9e9c7a61bf96dd3183645f365aedc8f0c
 RTL8189ES_SITE = $(call github,jwrdegoede,rtl8189ES_linux,$(RTL8189ES_VERSION))
 RTL8189ES_LICENSE = GPL-2.0
 
+# batocera: setting KVER breaks top level parallelization
 RTL8189ES_MODULE_MAKE_OPTS = \
 	CONFIG_RTL8189ES=m \
-	#setting KVER breaks top level parallelization
-	#KVER=$(LINUX_VERSION_PROBED) \
 	KSRC=$(LINUX_DIR) \
 	USER_EXTRA_CFLAGS="-Wno-error"
 
