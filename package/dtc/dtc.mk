@@ -24,7 +24,7 @@ DTC_CONF_OPTS = \
 HOST_DTC_CONF_OPTS = \
 	-Dpython=disabled \
 	-Dvalgrind=disabled \
-	-Dyaml=disabled
+	-Dyaml=disabled \
 	-Dtests=false
 
 ifeq ($(BR2_PACKAGE_LIBYAML),y)
