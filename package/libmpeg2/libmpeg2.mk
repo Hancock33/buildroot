@@ -5,9 +5,9 @@
 ################################################################################
 
 LIBMPEG2_VERSION = 0.5.1
-# Gitlab repository does not have a 0.5.1 git tag,
-# use the corresponding commit sha instead
-LIBMPEG2_VERSION_SHA = 41f78cf4d30d0da0a24c8ecbc38b0c9dfd43f871
+# There has been no release since 0.5.1, so use the commit sha of
+# the master branch instead
+LIBMPEG2_VERSION_SHA = 32793b52d30f07d41bbed917813a1b6ee109e3d8
 LIBMPEG2_SOURCE = libmpeg2-v$(LIBMPEG2_VERSION_SHA).tar.gz
 LIBMPEG2_SITE = https://code.videolan.org/videolan/libmpeg2/-/archive/$(LIBMPEG2_VERSION_SHA)
 LIBMPEG2_LICENSE = GPL-2.0+
