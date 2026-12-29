@@ -1,0 +1,31 @@
+meson: check the symver attribute with __has_attribute
+
+clang doesn't support the symver attribute and ignores it with a
+warning. The check relies on -Werror to turn that into a failure, but
+this doesn't work if CFLAGS contain -w. The attribute is then used
+anyway, the versioned functions keep their internal names and the
+programs don't link:
+
+  mold: error: undefined symbol: crypt_format
+
+Ask the compiler directly instead. Without the attribute, the .symver
+assembler directive is used.
+
+Upstream: not submitted
+
+--- a/meson.build
++++ b/meson.build
+@@ -704,7 +704,12 @@
+ # Check compiler support for symver function attribute
+ 
+ if cc.links(
+-        '''void _test_sym(void);
++        '''#if !defined __has_attribute
++         #error no __has_attribute
++         #elif !__has_attribute(__symver__)
++         #error no symver attribute
++         #endif
++         void _test_sym(void);
+ 
+          __attribute__((__symver__("sym@VERSION_4.2"))) void _test_sym(void) {}
+          int main(int argc, char **argv) { return 0; }''',
