@@ -1,0 +1,30 @@
+meson: check the symver attribute with __has_attribute
+
+clang doesn't support the symver attribute and ignores it with a
+warning. The check relies on -Werror to turn that into a failure, but
+this doesn't work if CFLAGS contain -w. The attribute is then used
+anyway, the versioned functions keep their internal names and the
+library doesn't link:
+
+  cuse_lowlevel.c:(.text+0x614): undefined reference to
+  `fuse_parse_cmdline'
+
+Ask the compiler as well. Without the attribute, the .symver assembler
+directive is used.
+
+Upstream: not submitted
+
+--- a/meson.build
++++ b/meson.build
+@@ -253,6 +253,11 @@
+      # unfortunately return true giving a false positive. So let's try to build
+      # using __attribute__ ((symver )) and see the result.
+      code = '''
++     #if !defined __has_attribute
++     #error no __has_attribute
++     #elif !__has_attribute(symver)
++     #error no symver attribute
++     #endif
+      __attribute__ ((symver ("test@TEST")))
+      void foo(void) {
+      }
