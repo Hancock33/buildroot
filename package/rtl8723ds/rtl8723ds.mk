@@ -3,8 +3,8 @@
 # rtl8723ds
 #
 ################################################################################
-# Version: Commits on Nov 03, 2026
-RTL8723DS_VERSION = 83191afe47af29d622701bab24020e2dc8b0fc48
+# Version: Commits on Dec 28, 2026
+RTL8723DS_VERSION = 20fa0db515d2a7c27cedc40eb4ca77d99a2117ed
 RTL8723DS_SITE = $(call github,benetti-engineering,rtl8723ds,$(RTL8723DS_VERSION))
 RTL8723DS_LICENSE = GPL-2.0
 RTL8723DS_LICENSE_FILES = COPYING
