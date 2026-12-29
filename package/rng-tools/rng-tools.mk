@@ -3,8 +3,8 @@
 # rng-tools
 #
 ################################################################################
-# Version: Commits on Feb 25, 2026
-RNG_TOOLS_VERSION = e8da3cdc8e0bc9faed24aca7c9a8129ae75d993c
+# Version: Commits on Dec 22, 2026
+RNG_TOOLS_VERSION = 1a7b261e4edeb02dd8ebab524c9a790c32ec4417
 RNG_TOOLS_SITE = $(call github,nhorman,rng-tools,$(RNG_TOOLS_VERSION))
 RNG_TOOLS_LICENSE = GPL-2.0
 RNG_TOOLS_LICENSE_FILES = COPYING
