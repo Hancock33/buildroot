@@ -69,6 +69,12 @@ TOOLCHAIN_WRAPPER_ARGS += -DBR_NO_FUSED_MADD
 endif
 endif
 
+# -flto=auto was added in gcc 10. Not used by the clang wrapper, which always
+# uses -flto=thin.
+ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_10),y)
+TOOLCHAIN_WRAPPER_ARGS += -DBR_GCC_LTO_AUTO
+endif
+
 ifeq ($(BR2_CCACHE_USE_BASEDIR),y)
 TOOLCHAIN_WRAPPER_ARGS += -DBR_CCACHE_BASEDIR='"$(BASE_DIR)"'
 endif

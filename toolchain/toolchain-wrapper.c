@@ -143,6 +143,33 @@ static const struct str_len_s unsafe_opts[] = {
 	{ NULL, 0 },
 };
 
+#if defined(BR_CLANG_PREFIX) || defined(BR_GCC_LTO_AUTO)
+/* Packages enable LTO in various ways. Always use ThinLTO with clang, and as
+ * many jobs as there are CPUs with gcc. This only changes the options that
+ * enable LTO, it doesn't enable LTO by itself.
+ */
+static char *fixup_lto_arg(char *arg)
+{
+	const char *mode;
+
+	if (strncmp(arg, "-flto", strlen("-flto")))
+		return arg;
+	mode = arg + strlen("-flto");
+	/* Leave -flto-<something> alone */
+	if (*mode != '\0' && *mode != '=')
+		return arg;
+#ifdef BR_CLANG_PREFIX
+	return "-flto=thin";
+#else
+	/* Let gcc reject the clang modes, for the packages that test them */
+	if (*mode == '\0' || (mode[1] >= '0' && mode[1] <= '9') ||
+	    !strcmp(mode, "=jobserver"))
+		return "-flto=auto";
+	return arg;
+#endif
+}
+#endif
+
 #ifdef BR_CLANG_PREFIX
 /* gcc optimization options that are errors with clang, without the leading
  * -f or -fno-. Those ending with '*' match any option with that prefix.
@@ -187,20 +214,13 @@ static bool is_gcc_only_opt(const char *arg)
 	return false;
 }
 
-/* Adapt the options in the NULL-terminated args to clang */
+/* Drop the options that clang rejects from the NULL-terminated args */
 static void fixup_clang_args(char **args)
 {
 	char **in, **out;
 
 	for (in = out = args; *in; in++) {
-		if (is_gcc_only_opt(*in))
-			continue;
-		/* clang doesn't support a number of LTO jobs */
-		if (!strncmp(*in, "-flto=", strlen("-flto=")) &&
-		    (*in)[strlen("-flto=")] >= '0' &&
-		    (*in)[strlen("-flto=")] <= '9')
-			*out++ = "-flto";
-		else
+		if (!is_gcc_only_opt(*in))
 			*out++ = *in;
 	}
 	*out = NULL;
@@ -595,6 +615,10 @@ int main(int argc, char **argv)
 
 #ifdef BR_CLANG_PREFIX
 	fixup_clang_args(args);
+#endif
+#if defined(BR_CLANG_PREFIX) || defined(BR_GCC_LTO_AUTO)
+	for (cur = args; *cur; cur++)
+		*cur = fixup_lto_arg(*cur);
 #endif
 
 	exec_args = args;
