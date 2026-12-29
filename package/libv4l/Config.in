@@ -28,6 +28,7 @@ config BR2_PACKAGE_LIBV4L_UTILS
 	  - cx18-ctl
 	  - dvb-fe-tool, dvbv5-zap, dvbv5-scan, dvb-format-convert
 	  - decode_tm6000
+	  - edid-decode
 	  - ir-keytable
 	  - media-ctl
 	  - v4l2-compliance

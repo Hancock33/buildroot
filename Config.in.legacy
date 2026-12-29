@@ -146,6 +146,17 @@ endif
 
 comment "Legacy options removed in 2027.02"
 
+config BR2_PACKAGE_EDID_DECODE
+	bool "edid-decode package has been removed"
+	select BR2_LEGACY
+	select BR2_PACKAGE_LIBV4L
+	select BR2_PACKAGE_LIBV4L_UTILS
+	help
+	  edid-decode source and development have been moved to
+	  v4l-utils since November 2024. For an up-to-date edid-decode
+	  version select BR2_PACKAGE_LIBV4L and
+	  BR2_PACKAGE_LIBV4L_UTILS.
+
 config BR2_PACKAGE_PHP_LUA
 	bool "php-lua has been removed"
 	select BR2_LEGACY
