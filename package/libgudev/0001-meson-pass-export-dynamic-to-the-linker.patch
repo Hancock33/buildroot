@@ -1,0 +1,22 @@
+meson: pass --export-dynamic to the linker
+
+-export-dynamic is a libtool option. gcc happens to accept it, but clang
+doesn't:
+
+  clang: error: unknown argument: '-export-dynamic'
+
+Use the linker option instead.
+
+Upstream: not submitted
+
+--- a/gudev/meson.build
++++ b/gudev/meson.build
+@@ -33,7 +33,7 @@
+ ]
+ 
+ libgudev_link_args = [
+-  '-export-dynamic',
++  '-Wl,--export-dynamic',
+   '-Wl,--version-script,@0@/libgudev-1.0.sym'.format(top_srcdir),
+ ]
+ 
