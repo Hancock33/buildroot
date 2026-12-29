@@ -3,8 +3,8 @@
 # stb
 #
 ################################################################################
-# Version: Commits on Aug 02, 2025
-STB_VERSION = 2c980bb59875b0d32144a71867fbdebb2f77cd20
+# Version: Commits on Dec 11, 2026
+STB_VERSION = 21866938dc8288aec83f31bb02e655a0d3847cd7
 STB_SITE = $(call github,nothings,stb,$(STB_VERSION))
 STB_LICENSE = Public Domain or MIT
 STB_LICENSE_FILES = LICENSE
