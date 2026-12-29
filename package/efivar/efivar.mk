@@ -16,12 +16,15 @@ EFIVAR_DEPENDENCIES = host-efivar
 # SUBDIRS is redefined so it skips building docs.
 # LD_DASH_T is redefined as the linker detection does not seem to
 # work properly for cross-compilation.
+# LDFLAGS_CLANG is emptied as it selects compiler-rt, which we don't
+# have: clang uses the libgcc of the toolchain.
 EFIVAR_MAKE_OPTS = \
 	libdir=/usr/lib \
 	LDFLAGS="--sysroot=$(STAGING_DIR) -fPIC" \
 	TOPDIR=$(@D) \
 	SUBDIRS=src \
-	LD_DASH_T=-T
+	LD_DASH_T=-T \
+	LDFLAGS_CLANG=
 
 define HOST_EFIVAR_BUILD_CMDS
 	# makeguids is an internal host tool and must be built separately with
