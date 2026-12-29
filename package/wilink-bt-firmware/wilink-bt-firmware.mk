@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-WILINK_BT_FIRMWARE_VERSION = 43fca73c6a98c63fcb98f82af5bf83761778e005
+WILINK_BT_FIRMWARE_VERSION = 3aa1d75f3c2ae77f6e4d36194e3d281b899ab149
 WILINK_BT_FIRMWARE_SITE = https://git.ti.com/git/ti-bt/service-packs.git
 WILINK_BT_FIRMWARE_SITE_METHOD = git
 WILINK_BT_FIRMWARE_LICENSE = PROPRIETARY
