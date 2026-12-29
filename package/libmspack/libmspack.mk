@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBMSPACK_VERSION = 1.11
+LIBMSPACK_VERSION = 1.12
 LIBMSPACK_SITE = $(call github,kyz,libmspack,v$(LIBMSPACK_VERSION))
 LIBMSPACK_LICENSE = LGPL-2.1
 LIBMSPACK_LICENSE_FILES = COPYING.LIB
