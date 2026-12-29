@@ -1,0 +1,28 @@
+fontencI.h: add an include guard
+
+test/test_helper.c includes fontencI.h and then encparse.c, which includes
+it again. C23 allows the same struct to be defined twice, but older
+standards don't, and clang uses C17 by default:
+
+  ../src/fontencI.h:26:16: error: redefinition of '_FontEncSimpleMap'
+
+Upstream: not submitted
+
+--- a/src/fontencI.h
++++ b/src/fontencI.h
+@@ -20,6 +20,9 @@
+ THE SOFTWARE.
+ */
+ 
++#ifndef _FONTENCI_H_
++#define _FONTENCI_H_
++
+ /* Private types and functions for the encoding code. */
+ /* Used by the files `fontenc.h' and `encparse.h' */
+ 
+@@ -42,3 +45,5 @@
+ char *FontEncUndefinedName(unsigned, void *);
+ 
+ FontEncPtr FontEncReallyLoad(const char *, const char *);
++
++#endif /* _FONTENCI_H_ */
