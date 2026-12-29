@@ -6,7 +6,7 @@
 
 SDL3_VERSION = 3.4.22
 SDL3_SOURCE = SDL3-$(SDL3_VERSION).tar.gz
-SDL3_SITE = http://www.libsdl.org/release
+SDL3_SITE = https://www.libsdl.org/release
 SDL3_LICENSE = Zlib
 SDL3_LICENSE_FILES = LICENSE.txt
 SDL3_CPE_ID_VENDOR = libsdl
