@@ -5,7 +5,7 @@ config BR2_PACKAGE_LIBSHAIRPLAY
 	depends on !BR2_STATIC_LIBS # avahi
 	select BR2_PACKAGE_AVAHI
 	select BR2_PACKAGE_AVAHI_DAEMON
-	select BR2_PACKAGE_AVAHI_LIBDNSSD_COMPATIBILITY # runtime
+	select BR2_PACKAGE_AVAHI_LIBDNSSD_COMPATIBILITY
 	help
 	  libshairplay is a client library that emulates an airplay
 	  server.
