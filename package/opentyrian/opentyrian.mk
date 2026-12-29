@@ -3,8 +3,8 @@
 # opentyrian
 #
 ################################################################################
-# Version: Commits on Nov 01, 2024
-OPENTYRIAN_VERSION = 405e4421f80fd6dfe3d4560604ba3fb49bccf35a
+# Version: Commits on Nov 02, 2026
+OPENTYRIAN_VERSION = 26e40a2012903812f16aae5dd6af2be50b96b5cb
 OPENTYRIAN_SITE = $(call github,opentyrian,opentyrian,$(OPENTYRIAN_VERSION))
 OPENTYRIAN_LICENSE = GPL-2.0+
 OPENTYRIAN_LICENSE_FILES = COPYING
