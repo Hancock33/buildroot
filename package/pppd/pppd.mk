@@ -25,13 +25,9 @@ endif
 ifeq ($(BR2_PACKAGE_OPENSSL),y)
 PPPD_CONF_OPTS += \
 	--enable-eaptls \
+	--disable-openssl-engine \
 	--enable-peap \
 	--with-openssl=$(STAGING_DIR)/usr
-ifeq ($(BR2_PACKAGE_LIBOPENSSL_ENGINES),y)
-PPPD_CONF_OPTS += --enable-openssl-engine
-else
-PPPD_CONF_OPTS += --disable-openssl-engine
-endif
 PPPD_DEPENDENCIES += openssl
 else
 PPPD_CONF_OPTS += \

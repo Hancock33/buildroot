@@ -29,11 +29,8 @@ else
 LIBLDNS_CONF_OPTS += --disable-dane-verify
 endif
 
-ifeq ($(BR2_PACKAGE_LIBOPENSSL_ENGINES),y)
-LIBLDNS_CONF_OPTS += --enable-gost
-else
+# gost needs the openssl engines, which were removed in openssl 4
 LIBLDNS_CONF_OPTS += --disable-gost
-endif
 
 ifeq ($(BR2_STATIC_LIBS),y)
 LIBLDNS_DEPENDENCIES += host-pkgconf
