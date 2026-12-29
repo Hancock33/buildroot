@@ -46,8 +46,8 @@ Signed-off-by: Dario Binacchi <dario.binacchi@amarulasolutions.com>
  dc/stack.c   |  2 ++
  dc/string.c  |  3 +++
  h/number.h   | 10 ++++++----
- lib/number.c | 24 ++++++++++++++++++++++++
- 14 files changed, 81 insertions(+), 7 deletions(-)
+ lib/number.c | 22 ++++++++++++++++++++++
+ 14 files changed, 79 insertions(+), 7 deletions(-)
 
 diff --git a/bc/execute.c b/bc/execute.c
 index e653a9d75979..3374a38e5fb6 100644
