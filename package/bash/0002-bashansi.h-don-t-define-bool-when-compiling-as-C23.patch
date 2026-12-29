@@ -1,0 +1,27 @@
+Subject: [PATCH] bashansi.h: don't define bool when compiling as C23
+
+HAVE_C_BOOL is the result of a check of the target compiler, but
+buildconf.h also uses it for the programs built for the build machine.
+When the target compiler defaults to C17 (clang) and the build machine
+one to C23 (gcc >= 15), the build fails:
+
+  ../bashansi.h:44:23: error: 'bool' cannot be defined via 'typedef'
+
+Check the C version in use as well, bool is always a keyword in C23.
+
+Upstream: not submitted
+---
+ bashansi.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/bashansi.h
++++ b/bashansi.h
+@@ -36,7 +36,7 @@
+ #endif /* !HAVE_STDLIB_H */
+ 
+ /* If bool is not a compiler builtin, prefer stdbool.h if we have it */
+-#if !defined (HAVE_C_BOOL)
++#if !defined (HAVE_C_BOOL) && !(defined (__STDC_VERSION__) && __STDC_VERSION__ > 201710L)
+ #  if defined (HAVE_STDBOOL_H)
+ #    include <stdbool.h>
+ #  else
