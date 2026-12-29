@@ -12,6 +12,13 @@ PIPEWIRE_INSTALL_STAGING = YES
 PIPEWIRE_DEPENDENCIES = host-pkgconf $(TARGET_NLS_DEPENDENCIES)
 PIPEWIRE_LDFLAGS = $(TARGET_NLS_LIBS)
 
+# On i386, 64-bit integers in structures are only aligned to 4 bytes, and clang
+# calls libatomic for them. The meson check uses an aligned variable, so it
+# doesn't detect that libatomic is needed.
+ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
+PIPEWIRE_LDFLAGS += -latomic
+endif
+
 # batocera - no session manager
 # we use the wireplumber package
 PIPEWIRE_CONF_OPTS += \
