@@ -31,14 +31,12 @@ ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
 LIBGLFW_DEPENDENCIES += libgles
 endif
 
-# batocera - don't add wayland for xorg
-ifeq ($(BR2_PACKAGE_WAYLAND),y)
-    ifneq ($(BR2_PACKAGE_batocera_TARGET_X86_64_ANY)$(BR2_PACKAGE_batocera_XWAYLAND),y)
-        LIBGLFW_DEPENDENCIES += libxkbcommon wayland
-        LIBGLFW_CONF_OPTS += -DGLFW_BUILD_WAYLAND=ON
-    else
-        LIBGLFW_CONF_OPTS += -DGLFW_BUILD_WAYLAND=OFF
-	endif
+# batocera - don't add wayland for xorg (x86_64 without xwayland)
+ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY):$(BR2_PACKAGE_BATOCERA_XWAYLAND),y:)
+LIBGLFW_CONF_OPTS += -DGLFW_BUILD_WAYLAND=OFF
+else ifeq ($(BR2_PACKAGE_WAYLAND),y)
+LIBGLFW_DEPENDENCIES += libxkbcommon wayland
+LIBGLFW_CONF_OPTS += -DGLFW_BUILD_WAYLAND=ON
 else
 LIBGLFW_CONF_OPTS += -DGLFW_BUILD_WAYLAND=OFF
 endif
