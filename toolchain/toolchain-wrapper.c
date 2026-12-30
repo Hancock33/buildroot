@@ -217,13 +217,43 @@ static bool is_gcc_only_opt(const char *arg)
 	return false;
 }
 
-/* Drop the options that clang rejects from the NULL-terminated args */
+/* clang finds the gcc libraries and the C++ headers by the target tuple. Some
+ * build systems, e.g. the cc crate of Rust, pass --target with a tuple that
+ * only differs from ours by the vendor, e.g. x86_64-unknown-linux-gnu, and
+ * then nothing is found. Ours is the default, so such an option can go.
+ */
+static bool is_same_target_opt(const char *arg)
+{
+	const char *ours = BR_CLANG_PREFIX;
+	const char *ours_sys, *arg_sys;
+	size_t arch_len, sys_len;
+
+	if (strncmp(arg, "--target=", strlen("--target=")))
+		return false;
+	arg += strlen("--target=");
+
+	/* Same architecture */
+	arch_len = strcspn(ours, "-") + 1;
+	if (strncmp(arg, ours, arch_len))
+		return false;
+
+	/* Same system and ABI. BR_CLANG_PREFIX ends with a dash. */
+	ours_sys = strstr(ours, "-linux-");
+	arg_sys = strstr(arg, "-linux-");
+	if (!ours_sys || !arg_sys)
+		return false;
+	sys_len = strlen(ours_sys) - 1;
+	return strlen(arg_sys) == sys_len &&
+	       !strncmp(arg_sys, ours_sys, sys_len);
+}
+
+/* Drop the options that break clang from the NULL-terminated args */
 static void fixup_clang_args(char **args)
 {
 	char **in, **out;
 
 	for (in = out = args; *in; in++) {
-		if (!is_gcc_only_opt(*in))
+		if (!is_gcc_only_opt(*in) && !is_same_target_opt(*in))
 			*out++ = *in;
 	}
 	*out = NULL;
