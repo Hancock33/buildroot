@@ -52,6 +52,9 @@ static char *predef_args[] = {
 	"-Qunused-arguments",
 	"-Wno-unknown-warning-option",
 	"-Wno-ignored-optimization-argument",
+	/* The register keyword is an error with clang in C++17, even with -w,
+	 * but only a warning with gcc. */
+	"-Wno-register",
 #endif
 #ifdef BR_CLANG_CONFIG_FILE
 	BR_CLANG_CONFIG_FILE,
