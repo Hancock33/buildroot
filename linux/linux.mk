@@ -167,6 +167,30 @@ LINUX_MAKE_FLAGS = \
 	REGENERATE_PARSERS=1 \
 	DEPMOD=true
 
+ifeq ($(BR2_LINUX_KERNEL_LLVM),y)
+# The kernel configuration depends on the compiler and the linker.
+LINUX_KCONFIG_DEPENDENCIES += host-llvm host-clang host-lld
+
+# LLVM selects the tools, with a trailing slash it is their directory. It also
+# changes the default HOSTCXX to host-clang, which builds for the target.
+LINUX_LLVM_MAKE_FLAGS = \
+	LLVM=$(HOST_DIR)/bin/ \
+	HOSTCXX="$(HOSTCXX)"
+
+# These packages use LINUX_MAKE_FLAGS to build userspace programs, for which
+# host-clang needs the toolchain wrapper: keep on using gcc.
+LINUX_LLVM_USERSPACE_PACKAGES = LINUX_TOOLS LTP_TESTSUITE
+
+LINUX_MAKE_FLAGS += \
+	$(if $(filter $(LINUX_LLVM_USERSPACE_PACKAGES),$(PKG)),,$(LINUX_LLVM_MAKE_FLAGS))
+
+# Don't set CC for the other packages, they may also build userspace code.
+ifeq ($(BR2_CCACHE),y)
+LINUX_MAKE_FLAGS += \
+	$(if $(filter LINUX,$(PKG)),CC="env CCACHE_COMPILERCHECK=$(TARGET_CLANG_CCACHE_CHECK) $(CCACHE) $(HOST_DIR)/bin/clang")
+endif
+endif
+
 ifeq ($(BR2_REPRODUCIBLE),y)
 LINUX_MAKE_ENV += \
 	KBUILD_BUILD_VERSION=1 \
@@ -181,7 +205,8 @@ endif
 # abusing those aliases for system call entry points, in order to
 # sanitize the arguments passed from user space in registers.
 # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=82435
-ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_8),y)
+# clang does not know this option.
+ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_8):$(BR2_LINUX_KERNEL_LLVM),y:)
 LINUX_CFLAGS += -Wno-attribute-alias
 endif
 

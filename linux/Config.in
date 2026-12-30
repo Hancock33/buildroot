@@ -607,6 +607,31 @@ config BR2_LINUX_KERNEL_NEEDS_HOST_PYTHON3
 	  Enable this option if you get a Linux kernel build failure
 	  such as "python3: not found".
 
+config BR2_LINUX_KERNEL_LLVM
+	bool "Build the kernel with clang/LLVM"
+	depends on BR2_PACKAGE_LLVM_ARCH_SUPPORTS # host-clang, host-lld
+	depends on BR2_HOST_GCC_AT_LEAST_7 # host-clang, host-lld
+	select BR2_HOST_CMAKE_AT_LEAST_3_20 # host-clang, host-lld
+	help
+	  Build the Linux kernel with clang, the lld linker and the other
+	  LLVM tools (LLVM=1) instead of gcc and binutils. The kernel
+	  modules built by other packages use the same tools, as they
+	  must match the kernel.
+
+	  This does not depend on the compiler selected for the target
+	  packages. It does not enable LTO or kCFI, which can be enabled
+	  in the kernel configuration.
+
+	  Not all kernel versions and out-of-tree modules can be built
+	  with clang. Rebuild the kernel and all the packages that
+	  install modules after changing this option. On AArch64,
+	  host-llvm, host-clang and host-lld must be rebuilt too, as the
+	  32-bit vDSO needs the ARM backend.
+
+comment "building the kernel with clang/LLVM needs host gcc >= 7"
+	depends on BR2_PACKAGE_LLVM_ARCH_SUPPORTS
+	depends on !BR2_HOST_GCC_AT_LEAST_7
+
 # Linux extensions
 source "linux/Config.ext.in"
 

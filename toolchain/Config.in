@@ -102,10 +102,10 @@ config BR2_TARGET_COMPILER_CLANG
 	  Build the target packages with clang.
 
 	  gcc is still built. It is used for the C library, the Linux
-	  kernel, the bootloaders, Fortran code and the packages that
-	  set <PKG>_USE_GCC = YES. The code built by clang uses the
-	  gcc runtime libraries (libgcc, libstdc++) and the binutils
-	  linker.
+	  kernel (unless BR2_LINUX_KERNEL_LLVM is enabled), the
+	  bootloaders, Fortran code and the packages that set
+	  <PKG>_USE_GCC = YES. The code built by clang uses the gcc
+	  runtime libraries (libgcc, libstdc++) and the binutils linker.
 
 	  Not all packages can be built with clang. Do a full rebuild
 	  after changing this option.

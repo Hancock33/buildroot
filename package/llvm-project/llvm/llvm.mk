@@ -54,8 +54,13 @@ LLVM_TARGETS_TO_BUILD = RISCV
 else
 LLVM_TARGETS_TO_BUILD = $(LLVM_TARGET_ARCH)
 endif
-HOST_LLVM_CONF_OPTS += -DLLVM_TARGETS_TO_BUILD="$(subst $(space),;,$(LLVM_TARGETS_TO_BUILD))"
+HOST_LLVM_CONF_OPTS += -DLLVM_TARGETS_TO_BUILD="$(subst $(space),;,$(strip $(LLVM_TARGETS_TO_BUILD) $(HOST_LLVM_EXTRA_TARGETS)))"
 LLVM_CONF_OPTS += -DLLVM_TARGETS_TO_BUILD="$(subst $(space),;,$(LLVM_TARGETS_TO_BUILD))"
+
+# An AArch64 kernel built with clang includes a 32-bit vDSO
+ifeq ($(BR2_aarch64)$(BR2_LINUX_KERNEL_LLVM),yy)
+HOST_LLVM_EXTRA_TARGETS = ARM
+endif
 
 # LLVM target to use for native code generation. This is required for JIT generation.
 # It must be set to LLVM_TARGET_ARCH for host and target, otherwise we get
@@ -343,7 +348,7 @@ define HOST_LLVM_PGO_BUILD_INSTRUMENTED
 		-DCMAKE_CXX_FLAGS="$(HOST_CXXFLAGS) -fprofile-generate" \
 		-DLLVM_CCACHE_BUILD=OFF \
 		-DLLVM_ENABLE_PROJECTS=clang \
-		-DLLVM_TARGETS_TO_BUILD="$(subst $(space),;,$(sort $(LLVM_TARGETS_TO_BUILD) $(HOST_LLVM_PGO_BACKEND)))" \
+		-DLLVM_TARGETS_TO_BUILD="$(subst $(space),;,$(sort $(LLVM_TARGETS_TO_BUILD) $(HOST_LLVM_EXTRA_TARGETS) $(HOST_LLVM_PGO_BACKEND)))" \
 		-DCLANG_BUILD_EXAMPLES=OFF \
 		-DCLANG_INCLUDE_DOCS=OFF \
 		-DCLANG_INCLUDE_TESTS=OFF
