@@ -325,6 +325,10 @@ HOST_LLVM_CONF_OPTS += \
 # The profile data is not reliably part of the ccache hash.
 HOST_LLVM_BUILD_ENV += CCACHE_DISABLE=1
 
+# HOST_LDFLAGS adds $(HOST_DIR)/lib to the rpath, where a previous build may
+# have installed the same libraries: look for the instrumented ones first.
+HOST_LLVM_PGO_LDFLAGS = -Wl,-rpath,$(@D)/build-pgo/lib $(HOST_LDFLAGS)
+
 # Clang spends most of its time in libLLVM, so llvm and clang have to be
 # trained together: build both, instrumented, from the llvm-project tree.
 define HOST_LLVM_PGO_BUILD_INSTRUMENTED
@@ -338,8 +342,8 @@ define HOST_LLVM_PGO_BUILD_INSTRUMENTED
 		-DCMAKE_MAKE_PROGRAM="$(HOST_LLVM_GENERATOR_PROGRAM)" \
 		-DCMAKE_FIND_ROOT_PATH="$(HOST_DIR)" \
 		-DCMAKE_INSTALL_PREFIX="$(HOST_DIR)" \
-		-DCMAKE_EXE_LINKER_FLAGS="$(HOST_LDFLAGS)" \
-		-DCMAKE_SHARED_LINKER_FLAGS="$(HOST_LDFLAGS)" \
+		-DCMAKE_EXE_LINKER_FLAGS="$(HOST_LLVM_PGO_LDFLAGS)" \
+		-DCMAKE_SHARED_LINKER_FLAGS="$(HOST_LLVM_PGO_LDFLAGS)" \
 		-DCMAKE_C_COMPILER="$(CMAKE_HOST_C_COMPILER)" \
 		-DCMAKE_CXX_COMPILER="$(CMAKE_HOST_CXX_COMPILER)" \
 		$(CMAKE_COMMON_OPTS) \
