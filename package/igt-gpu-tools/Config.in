@@ -34,6 +34,7 @@ if BR2_PACKAGE_IGT_GPU_TOOLS
 
 config BR2_PACKAGE_IGT_GPU_TOOLS_TESTS
 	bool "enable tests"
+	select BR2_PACKAGE_ZSTD
 	help
 	  Enable IGT tests, resulting in individual executables
 	  for GPU testing under /usr/libexec/igt-gpu-tools.

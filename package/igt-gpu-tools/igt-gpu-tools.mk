@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-IGT_GPU_TOOLS_VERSION = 2.6
+IGT_GPU_TOOLS_VERSION = 2.7
 IGT_GPU_TOOLS_SOURCE = igt-gpu-tools-$(IGT_GPU_TOOLS_VERSION).tar.xz
 IGT_GPU_TOOLS_SITE = https://www.x.org/releases/individual/app
 IGT_GPU_TOOLS_LICENSE = MIT
@@ -29,6 +29,7 @@ IGT_GPU_TOOLS_CONF_OPTS = \
 
 ifeq ($(BR2_PACKAGE_IGT_GPU_TOOLS_TESTS),y)
 IGT_GPU_TOOLS_CONF_OPTS += -Dtests=enabled
+IGT_GPU_TOOLS_DEPENDENCIES += zstd
 else
 IGT_GPU_TOOLS_CONF_OPTS += -Dtests=disabled
 endif
@@ -57,6 +58,11 @@ IGT_GPU_TOOLS_CONF_OPTS += -Dlibunwind=enabled
 IGT_GPU_TOOLS_DEPENDENCIES += libunwind
 else
 IGT_GPU_TOOLS_CONF_OPTS += -Dlibunwind=disabled
+endif
+
+# No meson option for libnl, it is used when found
+ifeq ($(BR2_PACKAGE_LIBNL),y)
+IGT_GPU_TOOLS_DEPENDENCIES += libnl
 endif
 
 $(eval $(meson-package))
