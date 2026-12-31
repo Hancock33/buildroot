@@ -12,7 +12,7 @@ XFONT_ENCODINGS_LICENSE_FILES = COPYING
 
 XFONT_ENCODINGS_DEPENDENCIES = host-xapp_mkfontscale host-pkgconf xutil_util-macros
 HOST_XFONT_ENCODINGS_DEPENDENCIES = \
-	host-xapp_mkfontscale host-pkgconf host-xutil_util-macros
+	host-gzip host-xapp_mkfontscale host-pkgconf host-xutil_util-macros
 
 $(eval $(meson-package))
 $(eval $(host-meson-package))
