@@ -501,6 +501,10 @@ else
 HOST_QEMU_OPTS += --disable-zstd
 endif
 
+# libdw is only used for debug info. Without this, configure enables it when
+# it finds it in $(HOST_DIR), but host-elfutils is not a dependency.
+HOST_QEMU_OPTS += --disable-libdw
+
 # Override CPP, as it expects to be able to call it like it'd
 # call the compiler.
 define HOST_QEMU_CONFIGURE_CMDS
