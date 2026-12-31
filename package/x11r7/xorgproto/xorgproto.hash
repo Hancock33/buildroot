@@ -1,8 +1,8 @@
-# Verified from https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz.sig
-# with key 67DC86F2623FC5FD4BB5225D14706DBE1E4B4540
-# From https://lists.x.org/archives/xorg/2026-October/062291.html
-sha256  f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290  xorgproto-2026.1.tar.xz
-sha512  5d89ffd23edb3c57cbc33d3572b20b356f83ca0cef5c82e66c9073734fb1962c9a28b3169c9517a4d960256883dfd553078a47fd1149e91e86189d58c5079aea  xorgproto-2026.1.tar.xz
+# Verified from https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.2.tar.xz.sig
+# with key 3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2
+# From https://lists.x.org/archives/xorg-announce/2026-December/
+sha256  3cb81ae5d703fd34089bc08f4999aae34c14822239552e2b97576e58ea0dad46  xorgproto-2026.2.tar.xz
+sha512  a842ef6c83f93bfb13f566072a2c905ff7074aa20b581894564dc694718d772e0e3d13e10ed0092bae1efc1d94eb946e4325b1fbf16a415c3030f347f773d4b5  xorgproto-2026.2.tar.xz
 
 # Locally computed
 sha256  aacd931f191b610902aee1e526090c2858aabc07969441fa2537ffd3e7049555  COPYING-applewmproto
@@ -33,7 +33,7 @@ sha256  f8f49bbad61967ebc890fb79fff5bfb7cfc1c341aa8f8dee13eb3fb534040b47  COPYIN
 sha256  eb183a00c61bb47992f096b6993ed7ec17518bea9c285fe87efff7f622cc6c12  COPYING-windowswmproto
 sha256  da835951edc6e3b8d168d6afe7447c65d0b9a99937293cf3f288bba8244a9f86  COPYING-x11proto
 sha256  5531d18cfcc944dab39991f63f182cbbce3fe493ba0c7cf08a25c0d01ee84482  COPYING-xcmiscproto
-sha256  bcdbd7abc060725d3a16c6f5b2d673ab38691f6f7d55c62709140555f8944b9c  COPYING-xextproto
+sha256  9ce418e7d81cb230d8a53b07a7d9d705fc830dd095c104ba5d9405dc98be8357  COPYING-xextproto
 sha256  3591964e01a9cdfc9cc4149a847a431a3f3d98328cc9e5864c7a7831b29c4058  COPYING-xf86bigfontproto
 sha256  3591964e01a9cdfc9cc4149a847a431a3f3d98328cc9e5864c7a7831b29c4058  COPYING-xf86dgaproto
 sha256  4a05d06752388d9db71ee1006f371d4fb2c316a821fc2fc272db90b3ef978334  COPYING-xf86driproto
