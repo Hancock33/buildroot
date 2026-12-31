@@ -67,7 +67,12 @@ def csv_line(pkg, args):
     win_dir = ntpath.join(args.win_root, *pkg.pkg_path.split("/"))
     mk = ntpath.join(win_dir, f"{pkg.name}.mk")
     hsh = ntpath.join(win_dir, f"{pkg.name}.hash")
-    git = (f'git add . && git commit -m "update {pkg.name} version {latest}" '
+    # only this package's files: the tree may hold other uncommitted changes
+    files = [pkg.path]
+    hash_path = os.path.splitext(pkg.path)[0] + ".hash"
+    if os.path.exists(os.path.splitext(pkg.full_path)[0] + ".hash"):
+        files.append(hash_path)
+    git = (f'git commit -m "update {pkg.name} version {latest}" -- {" ".join(files)} '
            f"&& git push origin HEAD:{args.branch}")
     edit = f'"{args.editor}" {mk} {hsh}'
     return f"{pkg.path},{pkg.current_version},{latest},{git},  {edit}"

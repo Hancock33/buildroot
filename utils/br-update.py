@@ -8,7 +8,7 @@ For every package given, the script
   4. downloads the new tarball and rewrites package/<pkg>/<pkg>.hash
      (tarball line(s) and license-file lines),
   5. if the package has no local patches, runs
-     git add . && git commit -m "Update <pkg> version <new>" && git push origin HEAD:br-external
+     git commit -m "Update <pkg> version <new>" -- <its .mk and .hash> && git push origin HEAD:br-external
      (skip with --no-commit; packages with patches are never committed).
 
 Upstream lookup, chosen from the .mk file:
@@ -39,7 +39,6 @@ import hashlib
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
 import tarfile
@@ -477,8 +476,11 @@ def update_package(root, name, args):
     if not pkg.patches() and not args.no_commit:
         msg = "Update %s version %s" % (name, new)
         try:
-            subprocess.run("git add . && git commit -m %s && git push origin HEAD:br-external"
-                           % shlex.quote(msg), shell=True, check=True, cwd=str(root))
+            # only this package's files: the tree may hold other uncommitted changes
+            files = [p.relative_to(root).as_posix()
+                     for p in (pkg.mk_path, pkg.hash_path) if p.is_file()]
+            subprocess.run(["git", "commit", "-m", msg, "--"] + files, check=True, cwd=str(root))
+            subprocess.run(["git", "push", "origin", "HEAD:br-external"], check=True, cwd=str(root))
             line += " committed + pushed"
         except subprocess.CalledProcessError as e:
             notes.append("git commit/push failed: %s" % e)
