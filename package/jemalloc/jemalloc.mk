@@ -36,5 +36,17 @@ HOST_JEMALLOC_COMPILER_LIBS = \
 	-Wl,--push-state,--no-as-needed -ljemalloc -Wl,--pop-state
 endif
 
+ifeq ($(BR2_PACKAGE_JEMALLOC_PROF),y)
+JEMALLOC_CONF_OPTS += --enable-prof
+ifeq ($(BR2_PACKAGE_LIBUNWIND),y)
+JEMALLOC_CONF_OPTS += --enable-prof-libunwind
+JEMALLOC_DEPENDENCIES += libunwind
+else
+JEMALLOC_CONF_OPTS += --disable-prof-libunwind
+endif
+else
+JEMALLOC_CONF_OPTS += --disable-prof
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
