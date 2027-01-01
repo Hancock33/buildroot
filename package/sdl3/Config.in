@@ -18,6 +18,9 @@ config BR2_PACKAGE_SDL3
 
 	  http://www.libsdl.org/
 
+config BR2_SDL3_VERSION_GIT
+	bool "SDL3 git"
+
 if BR2_PACKAGE_SDL3
 
 config BR2_PACKAGE_SDL3_X11

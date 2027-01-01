@@ -13,6 +13,11 @@ SDL3_CPE_ID_VENDOR = libsdl
 SDL3_CPE_ID_PRODUCT = simple_directmedia_layer
 SDL3_INSTALL_STAGING = YES
 
+ifeq ($(BR2_SDL3_VERSION_GIT),y)
+    SDL3_VERSION = 3.4.22-101-g05ef0fe4d5eb30299b52eec4abb815e00d2448d8
+    SDL3_SITE = $(call github,libsdl-org,SDL,$(SDL3_VERSION))
+endif
+
 SDL3_CONF_OPTS = \
 	-DSDL_DUMMYVIDEO=OFF \
 	-DSDL_HIDAPI=OFF \
