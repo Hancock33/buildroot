@@ -1,0 +1,45 @@
+---
+name: Config updates
+
+# Report the outdated packages of support/scripts/batocera.config.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '59 23 * * 4'  # Thursdays, 23:59 UTC
+  push:
+    branches: [br-external]
+    paths:
+      - .github/workflows/config-updates.yml
+      - support/scripts/config-updates
+      - support/scripts/batocera.config
+
+permissions:
+  contents: read
+
+jobs:
+  config-updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check for outdated packages
+        shell: bash  # enables pipefail, so a script failure fails the step
+        run: |
+          python3 support/scripts/config-updates support/scripts/batocera.config \
+              --no-external -o config-updates.csv | tee config-updates.txt
+
+      - name: Add the report to the run summary
+        run: |
+          {
+              echo '```'
+              cat config-updates.txt
+              echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: config-updates
+          path: |
+            config-updates.csv
+            config-updates.txt
