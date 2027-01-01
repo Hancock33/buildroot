@@ -4,8 +4,9 @@
 #
 ################################################################################
 
-NCDU_VERSION = 1.22
-NCDU_SITE = https://dev.yorhel.nl/download
+NCDU_VERSION = 1.24.1
+NCDU_SITE = https://github.com/BratishkaErik/ncdu/releases/download/v$(NCDU_VERSION)
+NCDU_SOURCE = ncdu-$(NCDU_VERSION)-src.tar.gz
 
 NCDU_DEPENDENCIES = host-pkgconf ncurses
 
