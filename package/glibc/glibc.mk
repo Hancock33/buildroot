@@ -7,7 +7,7 @@
 # Generate version string using:
 #   git describe --match 'glibc-*' --abbrev=40 origin/release/MAJOR.MINOR/master | cut -d '-' -f 2-
 # When updating the version, please also update localedef
-GLIBC_VERSION = 2.44-118-gac9a357efef1c82ab0fac2e06929fdf20e44b3af
+GLIBC_VERSION = 2.44-120-gf30fb2c1e9d4c5f469ea1d3fd84b30544dc6c434
 GLIBC_SITE = https://gitlab.com/gnutools/glibc.git
 GLIBC_SITE_METHOD = git
 
