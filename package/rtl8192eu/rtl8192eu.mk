@@ -3,9 +3,9 @@
 # rtl8192eu
 #
 ################################################################################
-# Version: Commits on Oct 30, 2026
-RTL8192EU_VERSION = c9314e0d846d2823a81f7e896016b4122d7dfab2
-RTL8192EU_BRANCH = 5.11.2.1
+# Version: Commits on Dec 05, 2026
+RTL8192EU_VERSION = c1f8f7c7095985c007c2da627d8339a1b99aa46d
+RTL8192EU_BRANCH = 5.11.2.3
 RTL8192EU_SITE = $(call github,clnhub,rtl8192eu-linux,$(RTL8192EU_VERSION))
 RTL8192EU_LICENSE = GPL-2.0
 
@@ -17,6 +17,7 @@ RTL8192EU_USER_EXTRA_CFLAGS = -DCONFIG_$(call qstrip,$(BR2_ENDIAN))_ENDIAN \
 RTL8192EU_MODULE_MAKE_OPTS = \
 	CONFIG_PLATFORM_I386_PC=n \
 	CONFIG_RTL8192EU=m \
+	KDIR=$(LINUX_DIR) \
 	USER_ccflags-y="$(RTL8192EU_USER_EXTRA_CFLAGS)"
 
 define RTL8192EU_LINUX_CONFIG_FIXUPS
