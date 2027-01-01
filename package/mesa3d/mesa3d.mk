@@ -4,7 +4,7 @@
 #
 ################################################################################
 # git describe --abbrev=40 origin/staging/26.0 | cut -d '-' -f 2-
-MESA3D_VERSION = 26.3.3-94-g70d87369fa2583e095970e313ecf6cafcf6248fe
+MESA3D_VERSION = branchpoint-5521-g156afc3340ca7faa0095f5b5394da19e277cf9aa
 MESA3D_SITE = $(call gitlabfreedesktop,mesa,mesa,$(MESA3D_VERSION))
 MESA3D_LICENSE = MIT, SGI, Khronos
 MESA3D_LICENSE_FILES = \
@@ -156,9 +156,7 @@ MESA3D_DEPENDENCIES += host-python-pycparser
 endif
 
 ifeq ($(BR2_PACKAGE_MESA3D_HOST_NATIVE_CONTEXT_DRIVER_AMDGPU),y)
-MESA3D_CONF_OPTS += -Damdgpu-virtio=true
-else
-MESA3D_CONF_OPTS += -Damdgpu-virtio=false
+MESA3D_CONF_OPTS += -Damd-options=use-llvm,virtio
 endif
 
 ifneq ($(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_FREEDRENO)$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_FREEDRENO),)
