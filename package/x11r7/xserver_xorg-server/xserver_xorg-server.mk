@@ -86,6 +86,11 @@ else
 XSERVER_XORG_SERVER_CONF_OPTS += -Dsystemd_logind=false
 endif
 
+# batocera - ensure mesa is built before xorg-server
+ifeq ($(BR2_PACKAGE_MESA3D),y)
+XSERVER_XORG_SERVER_DEPENDENCIES += mesa3d
+endif
+
 ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
 XSERVER_XORG_SERVER_CONF_OPTS += -Dglx=true
 XSERVER_XORG_SERVER_DEPENDENCIES += libgl
