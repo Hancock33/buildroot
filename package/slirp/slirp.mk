@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SLIRP_VERSION = 4.9.9
+SLIRP_VERSION = 4.9.10
 SLIRP_SOURCE = libslirp-v$(SLIRP_VERSION).tar.gz
 SLIRP_SITE = https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v$(SLIRP_VERSION)
 SLIRP_LICENSE = BSD-3-Clause
