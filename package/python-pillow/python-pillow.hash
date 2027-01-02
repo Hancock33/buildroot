@@ -1,5 +1,5 @@
 # md5, sha256 from https://pypi.org/pypi/pillow/json
-md5  c774e5aef5897704ccd528d0781a9b37  pillow-13.0.0.tar.gz
-sha256  cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510  pillow-13.0.0.tar.gz
+md5  ff4729c8243e31e38b55edab215a54bf  pillow-13.1.0.tar.gz
+sha256  ba101764ecbd9860f944a0ef1ae0641c253d657d2a6a7dec971a155dd745192f  pillow-13.1.0.tar.gz
 # Locally computed sha256 checksums
 sha256  15181e7363dca9aed78b79bebebc7fde7f1814b8bd311ea3b87ae8ccadfc185b  LICENSE
