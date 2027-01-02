@@ -1,0 +1,33 @@
+name: Prune workflow runs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * *' # daily, 03:30 UTC
+
+permissions:
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # deleting a run also deletes its logs and artifacts
+      - name: Delete runs older than 30 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          cutoff=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          # list everything first: deleting while paging would skip runs
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?status=completed&created=<$cutoff&per_page=100" \
+            --jq '.workflow_runs[].id' > runs.txt
+          echo "Deleting $(wc -l < runs.txt) runs created before $cutoff"
+          while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id"
+          done < runs.txt
